@@ -1,5 +1,7 @@
 package io.aravind9643.teledrive
 
+import io.aravind9643.core.ui.intro.IntroStore
+import io.aravind9643.teledrive.feature.intro.Tour
 import io.aravind9643.core.lock.AppLock
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.SharingStarted
@@ -101,6 +103,7 @@ class AppGraph(private val context: Context) {
     /** The one updater of the process, so Android's answer after an install finds it. */
     val updater = AppUpdater(context, "aravind9643/teledrive-android", "TeleDrive", BuildConfig.VERSION_NAME)
     val themes = ThemeStore(context)
+    val tour = Tour(IntroStore(context))
     /** The one app lock of the process. A lock set in 1.0.0 carries over the first time. */
     val lock = AppLock(context).also { lock ->
         runBlocking { preferences.takeOldLock() }?.let { (on, minutes) ->

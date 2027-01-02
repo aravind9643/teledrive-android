@@ -1,5 +1,6 @@
 package io.aravind9643.teledrive
 
+import io.aravind9643.teledrive.feature.intro.IntroScreen
 import io.aravind9643.core.lock.AppLock
 import io.aravind9643.core.lock.LockScreen
 import io.aravind9643.core.ui.theme.CoreTheme
@@ -90,6 +91,7 @@ class MainActivity : FragmentActivity() {
             val prefs = drive.preferences.collectAsStateWithLifecycle().value ?: return@setContent
             val auth by drive.auth.collectAsStateWithLifecycle()
             val locked by graph.lock.isLocked.collectAsStateWithLifecycle()
+            val touring by graph.tour.showing.collectAsStateWithLifecycle()
             val lockOn by graph.lock.enabled.collectAsStateWithLifecycle()
             val privateOpen by drive.privateOpen.collectAsStateWithLifecycle()
             val look by graph.themes.settings.collectAsStateWithLifecycle()
@@ -107,6 +109,7 @@ class MainActivity : FragmentActivity() {
             CoreTheme(look) { CompositionLocalProvider(LocalThemeSettings provides look, io.aravind9643.teledrive.ui.components.LocalUpdater provides graph.updater) {
                 when {
                     locked -> LockScreen(graph.lock::unlock, title = "TeleDrive is locked")
+                    touring -> IntroScreen(graph.tour::finish)
                     auth.step is AuthStep.SignedIn -> screens.SaveableStateProvider("drive") {
                         DriveRoot(drive, more, source, request, { request = null }, ::confirmOwner)
                     }

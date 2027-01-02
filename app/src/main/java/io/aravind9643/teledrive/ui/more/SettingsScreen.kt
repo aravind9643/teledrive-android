@@ -1,5 +1,6 @@
 package io.aravind9643.teledrive.ui.more
 
+import io.aravind9643.core.ui.intro.TutorialRow
 import io.aravind9643.core.lock.AppLock
 import io.aravind9643.core.lock.LockRow
 import androidx.compose.runtime.collectAsState
@@ -130,6 +131,7 @@ class SettingsActions(
     val backup: () -> Unit = {},
     val storage: () -> Unit = {},
     val offline: () -> Unit = {},
+    val tour: () -> Unit = {},
 )
 
 /** The pages behind the first one, which only says how each is set. */
@@ -236,10 +238,11 @@ fun SettingsPageScreen(
                 SettingsPage.ABOUT -> {
             Group {
                 val project = updater?.projectPage ?: "https://github.com/aravind9643/teledrive-android"
-                ActionRow(Icons.Rounded.Lightbulb, "How TeleDrive works", 0, 4) { how = true }
-                ActionRow(Icons.Rounded.BugReport, "Report a problem", 1, 4, subtitle = "On GitHub") { browser.openUri("$project/issues/new") }
-                ActionRow(Icons.Rounded.Code, "Source code", 2, 4, subtitle = "On GitHub") { browser.openUri(project) }
-                ActionRow(Icons.Rounded.Info, "Licences", 3, 4, subtitle = "The open source work TeleDrive is built on") { licences = true }
+                ActionRow(Icons.Rounded.Lightbulb, "How TeleDrive works", 0, 5) { how = true }
+                ActionRow(Icons.Rounded.BugReport, "Report a problem", 1, 5, subtitle = "On GitHub") { browser.openUri("$project/issues/new") }
+                ActionRow(Icons.Rounded.Code, "Source code", 2, 5, subtitle = "On GitHub") { browser.openUri(project) }
+                ActionRow(Icons.Rounded.Info, "Licences", 3, 5, subtitle = "The open source work TeleDrive is built on") { licences = true }
+                TutorialRow(4, 5, actions.tour)
             }
                 }
             }

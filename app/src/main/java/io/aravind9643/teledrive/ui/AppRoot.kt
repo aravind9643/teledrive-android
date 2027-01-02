@@ -371,7 +371,7 @@ fun DriveRoot(
                 health = { go(HealthRoute) },
                 rebuild = { vm.refresh(full = true) }, signOut = { more.signOut { vm.say(it) } },
                 connection = { go(ConnectionRoute) }, holdLarge = more::setHoldLarge, showRecent = more::setShowRecent,
-                autoUpdate = more::setAutoUpdateCheck,
+                autoUpdate = more::setAutoUpdateCheck, tour = more.tour::replay,
                 inPicker = more::setShowInPicker, saveMemory = more::setSaveMemory, channel = vm::openChannel,
                 page = { go(SettingsPageRoute(it.name)) }, backup = { go(BackupRoute) }, storage = { go(SpaceRoute) }, offline = { go(OfflineRoute) },
             )

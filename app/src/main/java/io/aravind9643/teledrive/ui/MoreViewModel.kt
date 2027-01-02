@@ -68,6 +68,7 @@ class MoreViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     val lock = graph.lock
+    val tour = graph.tour
 
     fun setBackup(change: BackupChange) = launch {
         with(graph.preferences) {
