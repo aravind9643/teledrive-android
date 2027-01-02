@@ -1,9 +1,14 @@
 package io.aravind9643.teledrive.ui.more
 
+import io.aravind9643.core.ui.components.CorePage
+import io.aravind9643.core.ui.components.EmptyState
+import io.aravind9643.core.ui.components.InfoRow
+import io.aravind9643.core.ui.components.SettingsGroup
+import io.aravind9643.core.format.formatFileSize
+import io.aravind9643.core.format.formatRelativeTime
 import io.aravind9643.core.ui.components.ActionRow
 import io.aravind9643.core.ui.components.SwitchRow
 import io.aravind9643.core.ui.components.SectionLabel
-import io.aravind9643.teledrive.ui.components.InfoRow
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.material3.SegmentedListItem
@@ -85,8 +90,6 @@ import io.aravind9643.teledrive.data.model.LocalMediaFolder
 import io.aravind9643.teledrive.data.protocol.Formatters
 import io.aravind9643.teledrive.ui.BackupChange
 import io.aravind9643.teledrive.ui.Load
-import io.aravind9643.teledrive.ui.components.DetailScaffold
-import io.aravind9643.teledrive.ui.components.InlineEmpty
 import io.aravind9643.teledrive.ui.components.Group
 import io.aravind9643.teledrive.ui.components.RowIcon
 import io.aravind9643.teledrive.ui.components.SectionTitle
@@ -108,7 +111,7 @@ fun BackupScreen(
     prefs: UserPreferences, folders: Load<List<LocalMediaFolder>>, canRead: Boolean, backedUp: Int,
     onBack: () -> Unit, onAllow: () -> Unit, onChange: (BackupChange) -> Unit, onRunNow: () -> Unit,
     waiting: Int = 0, dataUsed: Long = 0L, links: BackupLinks = BackupLinks(), home: String = "Backup", places: Map<String, String> = emptyMap(),
-) = DetailScaffold("Backup", onBack) { padding ->
+) = CorePage("Backup", onBack) { padding ->
     ScrollColumn(padding) {
         val colors = MaterialTheme.colorScheme
         Surface(
@@ -134,7 +137,7 @@ fun BackupScreen(
         if (prefs.backupEnabled && canRead) {
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                 Text(
-                    if (prefs.lastBackupAt == 0L) "Not run yet" else "Last checked ${Formatters.formatRelativeDate(prefs.lastBackupAt).lowercase()}",
+                    if (prefs.lastBackupAt == 0L) "Not run yet" else "Last checked ${formatRelativeTime(prefs.lastBackupAt).lowercase()}",
                     Modifier.weight(1f).padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant,
                 )
                 FilledTonalButton(onRunNow) { Text("Back up now") }
@@ -174,8 +177,7 @@ fun BackupScreen(
                 }
             }
         }
-        SectionLabel("Where it goes")
-        Group {
+        SettingsGroup("Where it goes") {
             ActionRow(Icons.Rounded.PhotoCamera, "Photos and videos", 0, 2, subtitle = if (prefs.backupVideos) "$home / Photos and $home / Videos, in folders named like the ones on your phone" else "$home / Photos, in folders named like the ones on your phone", enabled = links.folder != null) { links.folder?.invoke() }
             ActionRow(Icons.Rounded.FolderOpen, "Audio, documents and other files", 1, 2, subtitle = "Pick folders on your phone. New files in them go up by themselves, each type to its own place in $home", enabled = links.watched != null) { links.watched?.invoke() }
         }
@@ -184,14 +186,13 @@ fun BackupScreen(
             ActionRow(Icons.Rounded.Tune, "Backup options", 0, 1, subtitle = "Mobile data, charging and videos", trailing = { Icon(if (options) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, if (options) "Hide" else "Show") }) { options = !options }
         }
         if (options) {
-        SectionLabel("When")
-        Group {
+        SettingsGroup("When") {
             val rows = if (prefs.backupMobile == MobileBackup.NEVER) 3 else 5
             ChoiceRow("On mobile data", prefs.backupMobile.label, 0, rows, Icons.Rounded.SignalCellularAlt, MobileBackup.entries.map { it.label to { onChange(BackupChange.Mobile(it)) } })
             if (rows == 5) {
                 val limits = listOf(0L, 500L, 1_024L, 2_048L, 5_120L, 10_240L).map { it * 1_024 * 1_024 }
-                fun label(bytes: Long) = if (bytes == 0L) "No limit" else Formatters.formatBytes(bytes)
-                ChoiceRow("Mobile data a month", "${label(prefs.dataLimit)}. ${Formatters.formatBytes(dataUsed)} used so far", 1, rows, Icons.Rounded.DataUsage, limits.map { label(it) to { onChange(BackupChange.Limit(it)) } })
+                fun label(bytes: Long) = if (bytes == 0L) "No limit" else formatFileSize(bytes)
+                ChoiceRow("Mobile data a month", "${label(prefs.dataLimit)}. ${formatFileSize(dataUsed)} used so far", 1, rows, Icons.Rounded.DataUsage, limits.map { label(it) to { onChange(BackupChange.Limit(it)) } })
                 ChoiceRow("Your plan renews on", "Day ${prefs.dataRenewalDay} of the month", 2, rows, Icons.Rounded.EventRepeat, (1..31).map { "Day $it" to { onChange(BackupChange.RenewalDay(it)) } })
             }
             SwitchRow(Icons.Rounded.BatteryChargingFull, "Only while charging", prefs.backupChargingOnly, rows - 2, rows) { onChange(BackupChange.ChargingOnly(it)) }
@@ -225,17 +226,17 @@ private fun PhoneFolderRow(folder: LocalMediaFolder, index: Int, count: Int, on:
 
 @Composable
 fun FreeUpScreen(removable: Load<List<LocalMedia>>, supported: Boolean, onBack: () -> Unit, onRetry: () -> Unit, onRemove: (List<LocalMedia>) -> Unit) =
-    DetailScaffold("Free up space", onBack) { padding ->
+    CorePage("Free up space", onBack) { padding ->
         ScrollColumn(padding) {
             when {
-                !supported -> InlineEmpty(Icons.Rounded.CleaningServices, "Needs Android 11 or newer", "On this version, delete photos you no longer need in your gallery app.")
+                !supported -> EmptyState(Icons.Rounded.CleaningServices, "Needs Android 11 or newer", "On this version, delete photos you no longer need in your gallery app.", fill = false)
                 removable is Load.Busy -> Column(Modifier.fillMaxWidth().padding(48.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
                     LoadingIndicator(Modifier.size(72.dp))
                     Text("Checking each photo with Telegram", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                removable is Load.Failed -> InlineEmpty(Icons.Rounded.CleaningServices, "Couldn't check", "${removable.reason} Nothing was removed.", action = "Try again", onAction = onRetry)
+                removable is Load.Failed -> EmptyState(Icons.Rounded.CleaningServices, "Couldn't check", "${removable.reason} Nothing was removed.", action = "Try again", onAction = onRetry, fill = false)
                 removable is Load.Ready && removable.value.isEmpty() ->
-                    InlineEmpty(Icons.Rounded.Verified, "Nothing to remove", "Photos show up here once Telegram confirms it has them.")
+                    EmptyState(Icons.Rounded.Verified, "Nothing to remove", "Photos show up here once Telegram confirms it has them.", fill = false)
                 removable is Load.Ready -> {
                     var keepDays by rememberSaveable { mutableIntStateOf(30) }
                     val cutoff = System.currentTimeMillis() - keepDays * 86_400_000L
@@ -243,11 +244,11 @@ fun FreeUpScreen(removable: Load<List<LocalMedia>>, supported: Boolean, onBack: 
                     Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
                         listOf(30 to "Keep last 30 days", 90 to "90 days", 0 to "None").forEach { (days, label) -> FilterChip(keepDays == days, { keepDays = days }, { Text(label) }) }
                     }
-                    if (old.isEmpty()) return@ScrollColumn InlineEmpty(Icons.Rounded.Verified, "Nothing older than that", "${removable.value.size} newer photos are safely in Telegram too.")
+                    if (old.isEmpty()) return@ScrollColumn EmptyState(Icons.Rounded.Verified, "Nothing older than that", "${removable.value.size} newer photos are safely in Telegram too.", fill = false)
                     val batch = old.sortedBy { it.takenAt }.take(500) // Android's dialog gets unreliable beyond this.
                     Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
                         ShapeIcon(Icons.Rounded.CleaningServices, MaterialShapes.Cookie12Sided, MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer, size = 128.dp)
-                        Text(Formatters.formatBytes(batch.sumOf { it.sizeBytes }), style = MaterialTheme.typography.displayMediumEmphasized)
+                        Text(formatFileSize(batch.sumOf { it.sizeBytes }), style = MaterialTheme.typography.displayMediumEmphasized)
                         Text("in ${batch.size} photos and videos, all confirmed in Telegram just now", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                     FlowRow(Modifier.fillMaxWidth().padding(bottom = 16.dp), Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally), Arrangement.spacedBy(4.dp)) {
@@ -270,7 +271,7 @@ class ImportActions(
 )
 
 @Composable
-fun ImportScreen(status: ImportStatus, parts: List<ImportPartEntity>, onBack: () -> Unit, actions: ImportActions) = DetailScaffold("Google Photos", onBack, subtitle = "Import from a Takeout archive") { padding ->
+fun ImportScreen(status: ImportStatus, parts: List<ImportPartEntity>, onBack: () -> Unit, actions: ImportActions) = CorePage("Google Photos", onBack, subtitle = "Import from a Takeout archive") { padding ->
     ScrollColumn(padding) {
         if (parts.isEmpty()) Group(Modifier.padding(top = 8.dp)) {
             listOf(
@@ -278,7 +279,7 @@ fun ImportScreen(status: ImportStatus, parts: List<ImportPartEntity>, onBack: ()
                 "Download it to this phone" to "Google mails you a link. All parts at once or one after another, both work.",
                 "Pick the .zip files here" to "Dates, stars and albums come along. Photos already in your drive aren't sent twice.",
             ).forEachIndexed { index, (title, body) ->
-                InfoRow(title, index, 3, subtitle = body, lead = { Text("${index + 1}", style = MaterialTheme.typography.headlineSmallEmphasized, color = MaterialTheme.colorScheme.primary) })
+                InfoRow(title, index, 3, subtitle = body, leading = { Text("${index + 1}", style = MaterialTheme.typography.headlineSmallEmphasized, color = MaterialTheme.colorScheme.primary) })
             }
         }
         if (status.running || status.message != null) Surface(Modifier.fillMaxWidth().padding(top = 16.dp), MaterialTheme.shapes.extraLarge, MaterialTheme.colorScheme.primaryContainer) {
@@ -288,15 +289,14 @@ fun ImportScreen(status: ImportStatus, parts: List<ImportPartEntity>, onBack: ()
             }
         }
         if (parts.isNotEmpty()) {
-            SectionLabel("Archives")
-            Group {
+            SettingsGroup("Archives") {
                 parts.forEachIndexed { index, part ->
                     val text = when (part.state) {
                         "DONE" -> "Done. You can delete the zip once its uploads have finished"
                         "FAILED" -> part.message ?: "Couldn't be read"
-                        else -> "${Formatters.formatBytes(part.sizeBytes)}, ${if (status.running) "in line" else "waiting"}"
+                        else -> "${formatFileSize(part.sizeBytes)}, ${if (status.running) "in line" else "waiting"}"
                     }
-                    InfoRow(part.name, index, parts.size, subtitle = text, lead = { RowIcon(if (part.state == "DONE") Icons.Rounded.Verified else if (part.state == "FAILED") Icons.Rounded.ErrorOutline else Icons.Rounded.FolderZip) }, trailing = {
+                    InfoRow(part.name, index, parts.size, subtitle = text, leading = { RowIcon(if (part.state == "DONE") Icons.Rounded.Verified else if (part.state == "FAILED") Icons.Rounded.ErrorOutline else Icons.Rounded.FolderZip) }, trailing = {
                             if (part.state == "DONE") TextButton({ actions.delete(part) }) { Text("Delete zip") }
                             else if (!status.running) IconButton({ actions.remove(part) }) { Icon(Icons.Rounded.Close, "Take ${part.name} off the list") }
                         })
@@ -320,7 +320,7 @@ fun ImportScreen(status: ImportStatus, parts: List<ImportPartEntity>, onBack: ()
 private fun PauseRow(prefs: UserPreferences, onPause: (Long) -> Unit) = Group(Modifier.padding(top = 12.dp)) {
     if (prefs.isBackupPaused) {
         val until = if (prefs.backupPausedUntil == Long.MAX_VALUE) "Until you turn it back on" else "Until ${Formatters.formatFullDate(prefs.backupPausedUntil)}"
-        InfoRow("Paused", 0, 1, subtitle = until, lead = { RowIcon(Icons.Rounded.PauseCircle) }, trailing = { Button({ onPause(0L) }) { Text("Resume") } })
+        InfoRow("Paused", 0, 1, subtitle = until, leading = { RowIcon(Icons.Rounded.PauseCircle) }, trailing = { Button({ onPause(0L) }) { Text("Resume") } })
     } else ChoiceRow(
         "Pause backup", "For a while, or until you turn it back on", 0, 1, Icons.Rounded.PauseCircle,
         listOf(
@@ -342,7 +342,7 @@ fun ChoiceRow(title: String, value: String, index: Int, count: Int, icon: ImageV
 
 /** What backup still has only on this phone, and why. */
 @Composable
-fun BackupQueueScreen(transfers: List<TransferItem>, actions: DriveActions, onBack: () -> Unit) = DetailScaffold("Not in Telegram yet", onBack) { padding ->
+fun BackupQueueScreen(transfers: List<TransferItem>, actions: DriveActions, onBack: () -> Unit) = CorePage("Not in Telegram yet", onBack) { padding ->
     val groups = listOf(
         Triple("Waiting", TransferStatus.entries.filter { it == TransferStatus.QUEUED || it == TransferStatus.RUNNING || it == TransferStatus.PAUSED }, "Send now"),
         Triple("Couldn't upload", listOf(TransferStatus.FAILED), "Retry"),
@@ -352,11 +352,11 @@ fun BackupQueueScreen(transfers: List<TransferItem>, actions: DriveActions, onBa
         Modifier.fillMaxSize(), contentPadding = PaddingValues(Gutter, padding.calculateTopPadding(), Gutter, padding.calculateBottomPadding() + 32.dp),
         verticalArrangement = Arrangement.spacedBy(androidx.compose.material3.ListItemDefaults.SegmentedGap),
     ) {
-        if (groups.isEmpty()) item("empty") { InlineEmpty(Icons.Rounded.Verified, "All backed up", "Every photo backup knows of is in Telegram.") }
+        if (groups.isEmpty()) item("empty") { EmptyState(Icons.Rounded.Verified, "All backed up", "Every photo backup knows of is in Telegram.", fill = false) }
         groups.forEach { (title, items, action) ->
             item(title) { SectionLabel("$title, ${items.size}") }
             itemsIndexed(items, key = { _, it -> it.id }) { index, item ->
-                InfoRow(item.fileName, index, items.size, subtitle = item.errorMessage ?: Formatters.formatBytes(item.totalBytes), lead = { AsyncImage(item.sourceUri, null, Modifier.size(48.dp).clip(MaterialTheme.shapes.medium), contentScale = ContentScale.Crop) }, trailing = {
+                InfoRow(item.fileName, index, items.size, subtitle = item.errorMessage ?: formatFileSize(item.totalBytes), leading = { AsyncImage(item.sourceUri, null, Modifier.size(48.dp).clip(MaterialTheme.shapes.medium), contentScale = ContentScale.Crop) }, trailing = {
                         Row {
                             TextButton({ if (item.status == TransferStatus.QUEUED || item.status == TransferStatus.PAUSED) actions.sendNow(item.id) else actions.resume(item.id) }) { Text(action) }
                             if (item.status == TransferStatus.QUEUED) IconButton({ actions.cancel(item.id) }) { Icon(Icons.Rounded.Close, "Skip ${item.fileName}") }

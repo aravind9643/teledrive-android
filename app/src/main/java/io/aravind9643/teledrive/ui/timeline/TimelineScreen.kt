@@ -1,5 +1,8 @@
 package io.aravind9643.teledrive.ui.timeline
 
+import io.aravind9643.core.ui.components.CorePage
+import io.aravind9643.core.format.formatFileSize
+import io.aravind9643.core.format.formatDuration
 import io.aravind9643.core.ui.components.ConfirmDialog
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -129,8 +132,6 @@ import io.aravind9643.teledrive.data.model.DriveFile
 import io.aravind9643.teledrive.data.model.FileKind
 import io.aravind9643.teledrive.data.protocol.Formatters
 import io.aravind9643.teledrive.ui.DriveActions
-import io.aravind9643.teledrive.ui.components.DetailScaffold
-import io.aravind9643.teledrive.ui.components.InlineEmpty
 import io.aravind9643.core.ui.components.EmptyState
 import io.aravind9643.teledrive.ui.components.Gutter
 import io.aravind9643.teledrive.ui.components.Overlay
@@ -462,7 +463,7 @@ private fun MediaTile(
         Thumbnail(file, Modifier.fillMaxSize().graphicsLayer { scaleX = back; scaleY = back }.clip(MaterialTheme.shapes.medium.takeIf { isSelected } ?: RoundedCornerShape(corner)), badge = badge)
         file.durationSec?.let {
             Text(
-                Formatters.formatDuration(it),
+                formatDuration((it) * 1000L),
                 Modifier.align(Alignment.TopEnd).padding(6.dp).background(Color.Black.copy(alpha = 0.6f), MaterialTheme.shapes.small).padding(horizontal = 6.dp, vertical = 2.dp),
                 color = Color.White, style = MaterialTheme.typography.labelSmall,
             )
@@ -482,7 +483,7 @@ private fun PhotosMenu(groups: List<MediaGroup>, grid: LazyGridState, first: Int
     DropdownMenu(open, { open = false }) {
         DropdownMenuItem({ Text("Jump to a month") }, { open = false; months = true })
         DropdownMenuItem({ Text(if (newest) "Show oldest first" else "Show newest first") }, { open = false; actions.setTimelineOrder(!newest) })
-        DropdownMenuItem({ Text("Download everything, ${Formatters.formatBytes(files.sumOf { it.sizeBytes })}") }, { open = false; actions.saveToPhone(files) })
+        DropdownMenuItem({ Text("Download everything, ${formatFileSize(files.sumOf { it.sizeBytes })}") }, { open = false; actions.saveToPhone(files) })
     }
     DropdownMenu(months, { months = false }) {
         var index = first
@@ -559,7 +560,7 @@ fun CollectionsScreen(
                     }
                 }
             }
-            if (albums.isEmpty()) full("none") { InlineEmpty(Icons.Rounded.PhotoAlbum, "Make your first album", "Gather photos from a trip or of a person. They stay in Photos too.", action = "New album", onAction = onNew) }
+            if (albums.isEmpty()) full("none") { EmptyState(Icons.Rounded.PhotoAlbum, "Make your first album", "Gather photos from a trip or of a person. They stay in Photos too.", action = "New album", onAction = onNew, fill = false) }
             items(albums, { it.first.id }) { (album, files) ->
                 AlbumCard(album, files, Modifier.animateItem(), { onAlbum(album) }, actions, show) { deleting = album }
             }
@@ -647,7 +648,7 @@ private fun AddToAlbum(album: DriveAlbum, drive: DriveSnapshot, onClose: () -> U
     BackHandler { onClose() }
     val selection = rememberSelection()
     val files = remember(drive, album.id) { drive.timeline.filter { album.id !in it.albumIds } }
-    DetailScaffold(
+    CorePage(
         "Add to ${album.name}", onClose, subtitle = if (selection.isEmpty) "Tap what belongs in it" else "${selection.ids.size} chosen",
         floatingActionButton = {
             if (!selection.isEmpty) ExtendedFloatingActionButton({ onAdd(files.filter { it.id in selection.ids }); onClose() }) { Text("Add ${selection.ids.size}") }
@@ -658,7 +659,7 @@ private fun AddToAlbum(album: DriveAlbum, drive: DriveSnapshot, onClose: () -> U
             contentPadding = PaddingValues(Gutter, padding.calculateTopPadding(), Gutter, padding.calculateBottomPadding() + 104.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            if (files.isEmpty()) full("empty") { InlineEmpty(Icons.Rounded.PhotoAlbum, "Nothing left to add", "Every photo and video in your timeline is in this album.") }
+            if (files.isEmpty()) full("empty") { EmptyState(Icons.Rounded.PhotoAlbum, "Nothing left to add", "Every photo and video in your timeline is in this album.", fill = false) }
             mediaTiles(files, selection) { selection.toggle(it.id) }
         }
     }
@@ -677,7 +678,7 @@ fun AlbumScreen(
     PageSwitch(adding, { if (it) 1 else 0 }) { instead -> if (instead) AddToAlbum(album, drive, { adding = false }) { actions.addToAlbum(it, album) }
     else {
     Box(Modifier.fillMaxSize()) {
-        DetailScaffold(
+        CorePage(
             album.name, onBack, subtitle = amount(files) + span(files),
             actions = {
                 if (own) IconButton({ adding = true }) { Icon(Icons.Rounded.AddPhotoAlternate, "Add photos") }
@@ -693,8 +694,8 @@ fun AlbumScreen(
                 contentPadding = PaddingValues(Gutter, padding.calculateTopPadding(), Gutter, padding.calculateBottomPadding() + 104.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                if (files.isEmpty()) full("empty") { if (own) InlineEmpty(Icons.Rounded.PhotoAlbum, "Nothing in this album", "Pick photos and videos to fill it.", action = "Add photos", onAction = { adding = true })
-                    else InlineEmpty(Icons.Rounded.PhotoAlbum, "Nothing here yet", if (album == FAVOURITES) "Photos and videos you star show up here." else "They show up here by themselves once they're in your drive.") }
+                if (files.isEmpty()) full("empty") { if (own) EmptyState(Icons.Rounded.PhotoAlbum, "Nothing in this album", "Pick photos and videos to fill it.", action = "Add photos", onAction = { adding = true }, fill = false)
+                    else EmptyState(Icons.Rounded.PhotoAlbum, "Nothing here yet", if (album == FAVOURITES) "Photos and videos you star show up here." else "They show up here by themselves once they're in your drive.", fill = false) }
                 mediaTiles(files, selection) { if (selection.isEmpty) onOpen(it, files) else selection.toggle(it.id) }
             }
         }

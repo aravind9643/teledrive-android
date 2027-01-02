@@ -1,5 +1,7 @@
 package io.aravind9643.teledrive.ui.more
 
+import io.aravind9643.core.ui.components.CorePage
+import io.aravind9643.core.ui.components.EmptyState
 import io.aravind9643.core.ui.components.ActionRow
 import io.aravind9643.core.ui.components.ConfirmDialog
 import androidx.compose.foundation.layout.Arrangement
@@ -38,8 +40,6 @@ import androidx.compose.ui.unit.dp
 import io.aravind9643.teledrive.data.network.ProxySpec
 import io.aravind9643.teledrive.data.network.SavedProxy
 import io.aravind9643.teledrive.ui.Load
-import io.aravind9643.teledrive.ui.components.DetailScaffold
-import io.aravind9643.teledrive.ui.components.InlineEmpty
 import io.aravind9643.teledrive.ui.components.Group
 
 class ProxyActions(
@@ -50,7 +50,7 @@ class ProxyActions(
 @Composable
 fun ConnectionScreen(proxies: Load<List<SavedProxy>>, onBack: () -> Unit, actions: ProxyActions) {
     var adding by remember { mutableStateOf(false) }
-    DetailScaffold("Connection", onBack) { padding ->
+    CorePage("Connection", onBack) { padding ->
         ScrollColumn(padding) {
             Text(
                 "Where a network blocks Telegram, a proxy can carry the traffic. What you store stays encrypted on the way, but whoever runs the proxy can see that you use Telegram.",
@@ -58,7 +58,7 @@ fun ConnectionScreen(proxies: Load<List<SavedProxy>>, onBack: () -> Unit, action
             )
             when (proxies) {
                 Load.Busy -> LoadingIndicator(Modifier.padding(48.dp).size(56.dp).align(Alignment.CenterHorizontally))
-                is Load.Failed -> InlineEmpty(Icons.Rounded.Warning, "That didn't work", proxies.reason, action = "Try again", onAction = actions.retry)
+                is Load.Failed -> EmptyState(Icons.Rounded.Warning, "That didn't work", proxies.reason, action = "Try again", onAction = actions.retry, fill = false)
                 is Load.Ready -> Group {
                     val list = proxies.value
                     val rows = list.size + 2

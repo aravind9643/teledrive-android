@@ -67,8 +67,7 @@ class MoreViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun setAppLock(on: Boolean) = launch { graph.preferences.setAppLock(on) }
-    fun setAutoLock(minutes: Int) = launch { graph.preferences.setAutoLockMinutes(minutes) }
+    val lock = graph.lock
 
     fun setBackup(change: BackupChange) = launch {
         with(graph.preferences) {
@@ -189,7 +188,7 @@ class MoreViewModel(application: Application) : AndroidViewModel(application) {
                 graph.session.signOut()
                 val prefs = graph.preferences
                 prefs.setBackupEnabled(false)
-                prefs.setAppLock(false)
+                graph.lock.setEnabled(false)
                 BackupWorker.apply(getApplication(), prefs.current())
             } catch (e: CancellationException) {
                 throw e

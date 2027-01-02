@@ -1,5 +1,8 @@
 package io.aravind9643.teledrive.ui.more
 
+import io.aravind9643.core.ui.components.CorePage
+import io.aravind9643.core.ui.components.EmptyState
+import io.aravind9643.core.format.formatRelativeTime
 import io.aravind9643.core.ui.components.ActionRow
 import io.aravind9643.core.ui.components.SwitchRow
 import io.aravind9643.teledrive.data.backup.BackupShelf
@@ -37,8 +40,6 @@ import io.aravind9643.teledrive.data.drive.DriveSnapshot
 import io.aravind9643.teledrive.data.local.WatchedFolderEntity
 import io.aravind9643.teledrive.data.phone.WatchFilter
 import io.aravind9643.teledrive.data.protocol.Formatters
-import io.aravind9643.teledrive.ui.components.DetailScaffold
-import io.aravind9643.teledrive.ui.components.InlineEmpty
 import io.aravind9643.teledrive.ui.components.FolderPicker
 import io.aravind9643.teledrive.ui.components.Group
 import io.aravind9643.teledrive.ui.components.RowIcon
@@ -54,16 +55,13 @@ fun WatchedScreen(
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree = it }
     var changing by remember { mutableStateOf<WatchedFolderEntity?>(null) }
     val close = { tree = null; filter = null; changing = null }
-    DetailScaffold("Watched folders", onBack, actions = { if (folders.isNotEmpty()) IconButton(onCheck) { Icon(Icons.Rounded.Refresh, "Check now") } }) { padding ->
+    CorePage("Watched folders", onBack, actions = { if (folders.isNotEmpty()) IconButton(onCheck) { Icon(Icons.Rounded.Refresh, "Check now") } }) { padding ->
         ScrollColumn(padding) {
-            if (folders.isEmpty()) InlineEmpty(
-                Icons.Rounded.Visibility, "Uploads that start themselves", "Pick a folder on this phone. New files in it go to your drive, each one once. Deleting them on the phone changes nothing in your drive.",
-                action = "Pick a folder", onAction = { pick.launch(null) },
-            ) else {
+            if (folders.isEmpty()) EmptyState(Icons.Rounded.Visibility, "Uploads that start themselves", "Pick a folder on this phone. New files in it go to your drive, each one once. Deleting them on the phone changes nothing in your drive.", action = "Pick a folder", onAction = { pick.launch(null) }, fill = false) else {
                 Group(Modifier.padding(top = 8.dp)) {
                     folders.forEachIndexed { index, folder ->
                         val place = folder.folderId?.let { drive.folder(it)?.name } ?: "$backup, sorted by type"
-                        val checked = if (folder.checkedAt == 0L) "Checking now" else "${folder.note}. Checked ${Formatters.formatRelativeDate(folder.checkedAt).lowercase()}"
+                        val checked = if (folder.checkedAt == 0L) "Checking now" else "${folder.note}. Checked ${formatRelativeTime(folder.checkedAt).lowercase()}"
                         ActionRow(Icons.Rounded.Visibility, folder.name, index, folders.size, subtitle = "${WatchFilter.entries.first { it.name == folder.filter }.label}${if (folder.subfolders) "" else ", without the folders inside"}, to $place\n$checked", trailing = { IconButton({ onRemove(folder) }) { Icon(Icons.Rounded.RemoveCircleOutline, "Stop watching ${folder.name}") } }) { changing = folder }
                     }
                 }

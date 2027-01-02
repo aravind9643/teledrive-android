@@ -1,5 +1,7 @@
 package io.aravind9643.teledrive
 
+import io.aravind9643.core.lock.AppLock
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import io.aravind9643.teledrive.data.phone.PhoneShelf
@@ -99,6 +101,13 @@ class AppGraph(private val context: Context) {
     /** The one updater of the process, so Android's answer after an install finds it. */
     val updater = AppUpdater(context, "aravind9643/teledrive-android", "TeleDrive", BuildConfig.VERSION_NAME)
     val themes = ThemeStore(context)
+    /** The one app lock of the process. A lock set in 1.0.0 carries over the first time. */
+    val lock = AppLock(context).also { lock ->
+        runBlocking { preferences.takeOldLock() }?.let { (on, minutes) ->
+            lock.lockAfterMillis = minutes * 60_000L
+            lock.setEnabled(on)
+        }
+    }
     private val reading = Mutex()
 
     /** Upkeep after each read of the drive. One failing doesn't stop the others. */
@@ -148,13 +157,13 @@ class AppGraph(private val context: Context) {
         }
         scope.launch { runCatching { offline.run() } }
         scope.launch {
-            combine(preferences.preferences, repository.snapshot) { prefs, drive ->
+            combine(preferences.preferences, repository.snapshot, lock.enabled) { prefs, drive, locked ->
                 // Folder names don't belong in the share sheet of an app that is locked.
-                if (prefs.appLockEnabled || !drive.loaded) emptyList() else prefs.recentFolders.mapNotNull { id -> drive.visibleFolders.firstOrNull { it.id == id } }
+                if (locked || !drive.loaded) emptyList() else prefs.recentFolders.mapNotNull { id -> drive.visibleFolders.firstOrNull { it.id == id } }
             }.distinctUntilChanged().collect { ShareTargets.show(context, it) }
         }
         scope.launch {
-            preferences.preferences.map { it.appLockEnabled to it.showInPicker }.distinctUntilChanged().collect { DriveDocumentsProvider.rootsChanged(context) }
+            combine(lock.enabled, preferences.preferences.map { it.showInPicker }) { locked, shown -> locked to shown }.distinctUntilChanged().collect { DriveDocumentsProvider.rootsChanged(context) }
         }
     }
 }

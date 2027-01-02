@@ -1,5 +1,10 @@
 package io.aravind9643.teledrive.ui.components
 
+import io.aravind9643.core.ui.components.ConfirmDialog
+import io.aravind9643.core.ui.components.InfoRow
+import io.aravind9643.core.format.formatFileSize
+import io.aravind9643.core.format.formatRelativeTime
+import io.aravind9643.core.format.formatDuration
 import io.aravind9643.core.ui.components.SectionLabel
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
@@ -161,25 +166,13 @@ fun OverlayHost(overlay: Overlay?, drive: DriveSnapshot, actions: DriveActions, 
         is Overlay.Details -> DetailsSheet(overlay.file, drive, close)
         is Overlay.DeleteForever -> {
             val total = overlay.files.size + overlay.folders.size
-            AlertDialog(
-                onDismissRequest = close,
-                icon = { Icon(Icons.Rounded.DeleteForever, null) },
-                title = { Text(if (total == 1) "Delete forever?" else "Delete $total items forever?") },
-                text = {
-                    val what = if (total == 1) overlay.files.firstOrNull()?.name ?: overlay.folders.first().name else "These items"
-                    Text(
-                        "$what will be deleted from your Telegram channel and every device." +
-                            (if (overlay.folders.isNotEmpty()) " Everything inside the folders goes too." else "") + " This can't be undone.",
-                    )
-                },
-                confirmButton = {
-                    Button(
-                        onClick = { close(); actions.deleteForever(overlay.files, overlay.folders) },
-                        colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.onError),
-                    ) { Text("Delete forever") }
-                },
-                dismissButton = { TextButton(close) { Text("Keep") } },
-            )
+            val what = if (total == 1) overlay.files.firstOrNull()?.name ?: overlay.folders.first().name else "These items"
+            ConfirmDialog(
+                if (total == 1) "Delete forever?" else "Delete $total items forever?",
+                "$what will be deleted from your Telegram channel and every device." +
+                    (if (overlay.folders.isNotEmpty()) " Everything inside the folders goes too." else "") + " This can't be undone.",
+                "Delete forever", close, icon = Icons.Rounded.DeleteForever, destructive = true,
+            ) { actions.deleteForever(overlay.files, overlay.folders) }
         }
     }
 }
@@ -295,7 +288,7 @@ private fun FolderMenu(folder: DriveFolder, drive: DriveSnapshot, actions: Drive
     ) else listOf(
         listOf(
             if (folder.id in LocalOfflineFolders.current) MenuItem(Icons.Rounded.DownloadDone, "Remove offline copy") { actions.setHeldOffline(folder, false) }
-            else MenuItem(Icons.Rounded.DownloadForOffline, "Keep offline", Formatters.formatBytes(inside.sumOf { it.sizeBytes })) { actions.setHeldOffline(folder, true) },
+            else MenuItem(Icons.Rounded.DownloadForOffline, "Keep offline", formatFileSize(inside.sumOf { it.sizeBytes })) { actions.setHeldOffline(folder, true) },
             MenuItem(Icons.AutoMirrored.Rounded.Send, "Send its files to a chat") { show(Overlay.SendTo(drive.filesIn(folder.id))) },
         ),
         listOfNotNull(
@@ -313,7 +306,7 @@ private fun FolderMenu(folder: DriveFolder, drive: DriveSnapshot, actions: Drive
         if (folder.starred) MenuItem(Icons.Rounded.StarOutline, "Unstar") { actions.star(folder, false) } else MenuItem(Icons.Rounded.Star, "Star") { actions.star(folder, true) },
         MenuItem(Icons.AutoMirrored.Rounded.DriveFileMove, "Move") { show(Overlay.Move(emptyList(), listOf(folder))) },
     )
-    MenuSheet({ MenuHeader(folder.name, "Folder, changed ${Formatters.formatRelativeDate(folder.changedAt).lowercase()}") { FolderBadge() } }, groups, { show(null) }, quick)
+    MenuSheet({ MenuHeader(folder.name, "Folder, changed ${formatRelativeTime(folder.changedAt).lowercase()}") { FolderBadge() } }, groups, { show(null) }, quick)
 }
 
 @Composable
@@ -432,12 +425,12 @@ private fun AlbumPicker(files: List<DriveFile>, drive: DriveSnapshot, actions: D
 private fun DetailsSheet(file: DriveFile, drive: DriveSnapshot, onClose: () -> Unit) {
     val rows = listOfNotNull(
         "Kind" to file.mimeType,
-        "Size" to Formatters.formatBytes(file.sizeBytes) + if (file.partCount > 1) ", in ${file.partCount} parts" else "",
+        "Size" to formatFileSize(file.sizeBytes) + if (file.partCount > 1) ", in ${file.partCount} parts" else "",
         "Where" to (listOf("My drive") + drive.path(file.folderId).map { it.name }).joinToString(" / "),
         file.takenAt?.let { "Taken" to Formatters.formatFullDate(it) },
         "Added" to Formatters.formatFullDate(file.addedAt),
         "Changed" to Formatters.formatFullDate(file.changedAt),
-        file.durationSec?.let { "Length" to Formatters.formatDuration(it) },
+        file.durationSec?.let { "Length" to formatDuration((it) * 1000L) },
         drive.albums.filter { it.id in file.albumIds }.takeIf { it.isNotEmpty() }?.let { "Albums" to it.joinToString { a -> a.name } },
         ("On this phone" to if (file.isOffline) "Yes, as an offline copy" else "Yes, in the gallery").takeIf { file.isOffline || file.id in LocalOnPhone.current },
         file.trashedAt?.let { "In trash" to "${Formatters.daysUntilTrashPurge(it)} of ${DriveRepository.TRASH_DAYS} days left" },
@@ -452,7 +445,7 @@ private fun DetailsSheet(file: DriveFile, drive: DriveSnapshot, onClose: () -> U
 
 fun DriveFile.summary(): String = buildList {
     if (trashedAt != null) add("${Formatters.daysUntilTrashPurge(trashedAt)} days left")
-    add(Formatters.formatBytes(sizeBytes))
-    durationSec?.let { add(Formatters.formatDuration(it)) }
-    add(Formatters.formatRelativeDate(effectiveDate))
+    add(formatFileSize(sizeBytes))
+    durationSec?.let { add(formatDuration((it) * 1000L)) }
+    add(formatRelativeTime(effectiveDate))
 }.joinToString(" · ")

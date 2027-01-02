@@ -1,5 +1,7 @@
 package io.aravind9643.teledrive.ui.components
 
+import io.aravind9643.core.ui.components.InfoRow
+import io.aravind9643.core.ui.motion.arrive
 import io.aravind9643.core.ui.components.ActionRow
 import io.aravind9643.core.ui.components.CoreTopBar
 import io.aravind9643.core.ui.components.rowColors
@@ -73,6 +75,9 @@ val LocalOnPhone = staticCompositionLocalOf<Set<String>> { emptySet() }
 /** Makes a folder by name inside another, and hands back its id. Null where folders can't be made. */
 val LocalNewFolder = staticCompositionLocalOf<((name: String, parentId: String?, onMade: (String) -> Unit) -> Unit)?> { null }
 
+/** The app's updater, for the card on Home that offers a new version. Null in previews and tests. */
+val LocalUpdater = staticCompositionLocalOf<io.aravind9643.core.update.AppUpdater?> { null }
+
 val LocalRecentFolders = staticCompositionLocalOf<List<String>> { emptyList() }
 
 val Gutter = 16.dp
@@ -122,63 +127,6 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier, action: @Composabl
         action()
     }
 }
-
-/**
- * A note in place of a list that has nothing in it yet. The library's EmptyState fills the screen, so it can't sit
- * inside a scrolling list or page; this one takes only the room it needs and looks the same.
- */
-@Composable
-fun InlineEmpty(
-    icon: ImageVector,
-    title: String,
-    body: String,
-    modifier: Modifier = Modifier,
-    action: String? = null,
-    onAction: () -> Unit = {},
-) {
-    Column(modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 48.dp), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
-        Box(Modifier.size(80.dp).arrive().background(MaterialTheme.colorScheme.secondaryContainer, CircleShape), Alignment.Center) {
-            Icon(icon, null, Modifier.size(36.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
-        }
-        Text(title, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.titleLargeEmphasized, textAlign = TextAlign.Center)
-        Text(body, Modifier.widthIn(max = 320.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-        if (action != null) Button(onAction, Modifier.padding(top = 12.dp)) { Text(action) }
-    }
-}
-
-@Composable
-fun DetailScaffold(
-    title: String,
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-    subtitle: String? = null,
-    actions: @Composable RowScope.() -> Unit = {},
-    floatingActionButton: @Composable () -> Unit = {},
-    content: @Composable (androidx.compose.foundation.layout.PaddingValues) -> Unit,
-) {
-    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
-    Scaffold(
-        modifier = modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection),
-        topBar = { CoreTopBar(title, scroll, subtitle, onBack, actions) },
-        floatingActionButton = floatingActionButton,
-        content = content,
-    )
-}
-
-/** A row of a joined group that only tells something. Rows that do something are the library's ActionRow. */
-@Composable
-fun InfoRow(
-    title: String,
-    index: Int,
-    count: Int,
-    modifier: Modifier = Modifier,
-    subtitle: String? = null,
-    lead: @Composable (() -> Unit)? = null,
-    trailing: @Composable (() -> Unit)? = null,
-) = SegmentedListItem(
-    ListItemDefaults.segmentedShapes(index, count), modifier, leadingContent = lead, trailingContent = trailing,
-    supportingContent = subtitle?.let { { Text(it) } }, colors = rowColors(),
-) { Text(title) }
 
 @Composable
 fun Group(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =

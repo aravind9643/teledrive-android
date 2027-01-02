@@ -16,58 +16,8 @@ object Formatters {
     /** Lower case and without accents, so "resume" finds "Résumé". */
     fun String.fold(): String = java.text.Normalizer.normalize(this, java.text.Normalizer.Form.NFD).replace(MARKS, "").lowercase()
 
-    fun formatBytes(bytes: Long): String {
-        val value = bytes.coerceAtLeast(0L)
-        if (value < 1024L) return "$value B"
-        val units = arrayOf("KB", "MB", "GB", "TB")
-        var size = value.toDouble()
-        var idx = -1
-        while (size >= 1024.0 && idx < units.lastIndex) {
-            size /= 1024.0
-            idx++
-        }
-        return if (size >= 100 || idx == 0) {
-            String.format(Locale.US, "%.0f %s", size, units[idx])
-        } else {
-            String.format(Locale.US, "%.1f %s", size, units[idx])
-        }
-    }
-
-    fun formatDuration(seconds: Int): String {
-        val s = seconds.coerceAtLeast(0)
-        val hours = s / 3600
-        val minutes = (s % 3600) / 60
-        val secs = s % 60
-        return if (hours > 0) {
-            String.format(Locale.US, "%d:%02d:%02d", hours, minutes, secs)
-        } else {
-            String.format(Locale.US, "%d:%02d", minutes, secs)
-        }
-    }
-
     fun formatSpeed(bytesPerSec: Long): String {
-        return if (bytesPerSec <= 0L) "—" else "${formatBytes(bytesPerSec)}/s"
-    }
-
-    fun formatRelativeDate(epochMs: Long, nowMs: Long = System.currentTimeMillis()): String {
-        val diff = nowMs - epochMs
-        val absDiff = abs(diff)
-        val minute = 60_000L
-        val hour = 60 * minute
-        val day = 24 * hour
-        return when {
-            absDiff < minute -> "Just now"
-            diff in minute until hour -> "${diff / minute}m ago"
-            diff in hour until day -> "${diff / hour}h ago"
-            diff in day until 2 * day -> "Yesterday"
-            diff in 2 * day until 7 * day -> "${diff / day}d ago"
-            else -> {
-                val targetYear = Calendar.getInstance().apply { timeInMillis = epochMs }.get(Calendar.YEAR)
-                val currentYear = Calendar.getInstance().apply { timeInMillis = nowMs }.get(Calendar.YEAR)
-                val pattern = if (targetYear == currentYear) "MMM d" else "MMM d, yyyy"
-                SimpleDateFormat(pattern, Locale.getDefault()).format(Date(epochMs))
-            }
-        }
+        return if (bytesPerSec <= 0L) "—" else "${io.aravind9643.core.format.formatFileSize(bytesPerSec)}/s"
     }
 
     fun formatMonthHeader(epochMs: Long): String {

@@ -38,7 +38,7 @@ class DriveDocumentsProvider : DocumentsProvider() {
         withTimeoutOrNull(10_000) { graph.repository.snapshot.first { it.loaded } } ?: throw FileNotFoundException("The drive isn't open yet.")
     }
 
-    private fun isLocked() = runBlocking { graph.preferences.current().let { it.appLockEnabled || !it.showInPicker } }
+    private fun isLocked() = runBlocking { graph.lock.enabled.value || !graph.preferences.current().showInPicker }
 
     override fun queryRoots(projection: Array<out String>?): Cursor = MatrixCursor(projection ?: ROOT_COLUMNS).apply {
         if (isLocked()) return@apply

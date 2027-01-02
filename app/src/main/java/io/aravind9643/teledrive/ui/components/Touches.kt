@@ -47,15 +47,6 @@ import io.aravind9643.core.ui.theme.LocalReduceMotion
  * round midway, and Android's own "Remove animations" setting switches them all off. Reduce motion stills the rest.
  */
 
-/** Springs up to size when it first appears. */
-@Composable
-fun Modifier.arrive(): Modifier {
-    val scale = remember { Animatable(0.7f) }
-    val still = LocalReduceMotion.current
-    LaunchedEffect(Unit) { if (still) scale.snapTo(1f) else scale.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow)) }
-    return graphicsLayer { scaleX = scale.value; scaleY = scale.value }
-}
-
 /** Gives a little under the finger and springs back. */
 fun Modifier.squeeze(touch: InteractionSource): Modifier = composed {
     val pressed by touch.collectIsPressedAsState()

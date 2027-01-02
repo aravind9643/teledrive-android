@@ -1,5 +1,6 @@
 package io.aravind9643.teledrive.ui
 
+import io.aravind9643.core.format.formatFileSize
 import kotlinx.coroutines.flow.first
 import io.aravind9643.teledrive.data.model.TransferType
 import io.aravind9643.teledrive.data.phone.PhoneShelf
@@ -195,7 +196,7 @@ class DriveViewModel(application: Application) : AndroidViewModel(application), 
         if (held) {
             if (!graph.desk.keepOffline(files, asker)) return@run
             graph.offline.keep(folder.id)
-            say("Keeping ${folder.name} on this phone, ${Formatters.formatBytes(files.sumOf { it.sizeBytes })}")
+            say("Keeping ${folder.name} on this phone, ${formatFileSize(files.sumOf { it.sizeBytes })}")
         } else {
             graph.offline.release(folder.id)
             files.filter { it.isOffline }.forEach { graph.fetcher.removeOffline(it) }
@@ -371,9 +372,9 @@ class DriveViewModel(application: Application) : AndroidViewModel(application), 
         if (chosen.isEmpty()) return@run say("There are no files in here")
         if (Build.VERSION.SDK_INT < 29) return@run say(PhoneShelf.TOO_OLD)
         val size = chosen.sumOf { it.sizeBytes }
-        if (size > android.os.Environment.getExternalStorageDirectory().usableSpace) return@run say("This needs ${Formatters.formatBytes(size)}, more than this phone has free")
+        if (size > android.os.Environment.getExternalStorageDirectory().usableSpace) return@run say("This needs ${formatFileSize(size)}, more than this phone has free")
         fun place(file: DriveFile) = if (folder == null) "" else drive.path(file.folderId).dropWhile { it.id != folder.id }.joinToString("/") { it.name.replace('/', '_') }
-        if (graph.desk.saveToPhone(chosen.map { it to place(it) }, asker)) say("Saving ${count(chosen.size)} to this phone, ${Formatters.formatBytes(size)}")
+        if (graph.desk.saveToPhone(chosen.map { it to place(it) }, asker)) say("Saving ${count(chosen.size)} to this phone, ${formatFileSize(size)}")
     }
 
     /** Files in the drive whose originals backup knows of on this phone. A small copy never counts. */
@@ -441,25 +442,15 @@ class DriveViewModel(application: Application) : AndroidViewModel(application), 
         if (folderId != null) upload(uris, folderId) else _shared.value = uris
     }
 
-    // App lock
+    // Private space
 
-    private val _unlocked = MutableStateFlow(false)
-    val unlocked: StateFlow<Boolean> = _unlocked
     private val _privateOpen = MutableStateFlow(false)
     val privateOpen: StateFlow<Boolean> = _privateOpen
-    private var leftAt = 0L
-
-    fun unlock() { _unlocked.value = true }
     fun openPrivate() { _privateOpen.value = true }
 
+    /** Private space closes whenever the app leaves the screen. The app lock itself is the shared AppLock. */
     fun onLeave() {
-        leftAt = SystemClock.elapsedRealtime()
         _privateOpen.value = false
-    }
-
-    fun onReturn() {
-        val limit = (preferences.value?.autoLockMinutes ?: 0) * 60_000L
-        if (leftAt > 0 && SystemClock.elapsedRealtime() - leftAt >= limit) _unlocked.value = false
     }
 
     fun opened(file: DriveFile) = run("") { repository.markOpened(file) }

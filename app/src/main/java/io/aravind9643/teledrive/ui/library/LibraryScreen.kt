@@ -1,5 +1,15 @@
 package io.aravind9643.teledrive.ui.library
 
+import io.aravind9643.core.ui.components.NoticeCard
+import io.aravind9643.core.ui.components.NoticeTone
+import io.aravind9643.core.update.UpdateCard
+import io.aravind9643.teledrive.ui.components.LocalUpdater
+import androidx.compose.runtime.collectAsState
+import io.aravind9643.core.ui.components.CorePage
+import io.aravind9643.core.ui.components.EmptyState
+import io.aravind9643.core.ui.components.SettingsGroup
+import io.aravind9643.core.format.formatFileSize
+import io.aravind9643.core.format.formatRelativeTime
 import io.aravind9643.core.ui.components.ActionRow
 import io.aravind9643.core.ui.components.SectionLabel
 import androidx.compose.foundation.LocalIndication
@@ -144,8 +154,6 @@ import io.aravind9643.teledrive.data.model.ViewMode
 import io.aravind9643.teledrive.data.protocol.Formatters
 import io.aravind9643.teledrive.data.telegram.ConnectionStatus
 import io.aravind9643.teledrive.ui.DriveActions
-import io.aravind9643.teledrive.ui.components.DetailScaffold
-import io.aravind9643.teledrive.ui.components.InlineEmpty
 import io.aravind9643.teledrive.ui.components.FileLead
 import io.aravind9643.teledrive.ui.components.Gutter
 import io.aravind9643.teledrive.ui.components.Overlay
@@ -251,8 +259,7 @@ fun LibraryScreen(
                 if (lately && state.offerBackup) full("backup") { BackupOffer(links) }
                 if (unfinished.isNotEmpty()) full("unfinished") {
                     Column {
-                        SectionLabel("Continue playing")
-                        Group {
+                        SettingsGroup("Continue playing") {
                             unfinished.forEachIndexed { index, (file, part) ->
                                 ActionRow(null, file.name, index, unfinished.size, leading = { FileLead(file) }, trailing = {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -268,19 +275,15 @@ fun LibraryScreen(
                 driveItems(
                     when (section) { LibrarySection.HOME -> if (lately) "Recent" else "Files"; LibrarySection.STARRED -> "Starred"; LibrarySection.FILES -> "My drive" },
                     folders, files, drive, state.prefs, selection, actions, onFolder, { onOpen(it, files) }, show, state.highlight, sortable = !lately,
-                    reason = if (lately) { { if (it.id in opened) "Opened recently" else "Added ${Formatters.formatRelativeDate(it.addedAt).replaceFirstChar { c -> c.lowercase() }.let { day -> if (day.first().isLetter() && day.any(Char::isDigit) && !day.endsWith("ago")) day.replaceFirstChar(Char::uppercase) else day }}" } } else null,
+                    reason = if (lately) { { if (it.id in opened) "Opened recently" else "Added ${formatRelativeTime(it.addedAt).replaceFirstChar { c -> c.lowercase() }.let { day -> if (day.first().isLetter() && day.any(Char::isDigit) && !day.endsWith("ago")) day.replaceFirstChar(Char::uppercase) else day }}" } } else null,
                 )
                 if (folders.isEmpty() && files.isEmpty() && drive.loaded) {
                     full("empty") {
                         when {
-                            filter != null -> InlineEmpty(Icons.Rounded.SearchOff, "No matches", "No files in your drive fit this filter.", action = "Show everything") { filter = null }
+                            filter != null -> EmptyState(Icons.Rounded.SearchOff, "No matches", "No files in your drive fit this filter.", action = "Show everything", onAction = { filter = null }, fill = false)
                             state.status.syncing -> Loading(state.status.messagesRead)
-                            section == LibrarySection.STARRED -> InlineEmpty(Icons.Rounded.Star, "Nothing starred yet", "Open the menu of any file or folder and choose Add star to find it here.")
-                            else -> InlineEmpty(
-                                Icons.Rounded.UploadFile, "Your drive is ready",
-                                "Add a file and it's kept in a private channel in your own Telegram account.",
-                                action = "Upload files", onAction = links.upload,
-                            )
+                            section == LibrarySection.STARRED -> EmptyState(Icons.Rounded.Star, "Nothing starred yet", "Open the menu of any file or folder and choose Add star to find it here.", fill = false)
+                            else -> EmptyState(Icons.Rounded.UploadFile, "Your drive is ready", "Add a file and it's kept in a private channel in your own Telegram account.", action = "Upload files", onAction = links.upload, fill = false)
                         }
                     }
                 }
@@ -343,9 +346,9 @@ fun FolderScreen(
     PageSwitch(searching, { if (it) 1 else 0 }) { instead -> if (instead) SearchPage("Search in ${folder.name}", drive, { searching = false }, onOpen, onFolder, show, folder)
     else {
     Box(Modifier.fillMaxSize()) {
-        DetailScaffold(
+        CorePage(
             folder.name, onBack,
-            subtitle = if (parents.isEmpty()) "${if (all.size == 1) "1 file" else "${all.size} files"} · ${Formatters.formatBytes(all.sumOf { it.sizeBytes })}" else "in ${parents.joinToString(" / ") { it.name }}",
+            subtitle = if (parents.isEmpty()) "${if (all.size == 1) "1 file" else "${all.size} files"} · ${formatFileSize(all.sumOf { it.sizeBytes })}" else "in ${parents.joinToString(" / ") { it.name }}",
             actions = { IconButton({ searching = true }) { Icon(Icons.Rounded.Search, "Search in this folder") }; IconButton({ show(Overlay.FolderMenu(folder)) }) { Icon(Icons.Rounded.MoreVert, "Folder options") } },
             floatingActionButton = { if (selection.isEmpty) floatingActionButton() },
         ) { padding ->
@@ -367,7 +370,7 @@ fun FolderScreen(
                 }
                 driveItems("Files", folders, files, drive, state.prefs, selection, actions, onFolder, { onOpen(it, files) }, show, state.highlight)
                 if (folders.isEmpty() && files.isEmpty()) full("empty") {
-                    InlineEmpty(Icons.Rounded.CreateNewFolder, "This folder is empty", "Use the add button to upload files or make a folder in here.")
+                    EmptyState(Icons.Rounded.CreateNewFolder, "This folder is empty", "Use the add button to upload files or make a folder in here.", fill = false)
                 }
             }
         }
@@ -646,7 +649,7 @@ private fun FileTile(file: DriveFile, isSelected: Boolean, onClick: () -> Unit, 
             Row(Modifier.padding(start = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(file.name, style = MaterialTheme.typography.titleSmallEmphasized, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
-                    Text(Formatters.formatBytes(file.sizeBytes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(formatFileSize(file.sizeBytes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 IconButton(onMenu) { Icon(Icons.Rounded.MoreVert, "Options for ${file.name}", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
@@ -785,9 +788,9 @@ fun SearchResults(text: String, drive: DriveSnapshot, onOpen: (DriveFile, List<D
             }
         }
         if (text.isBlank() && kind == null && !narrowed) {
-            full("hint") { InlineEmpty(Icons.Rounded.Search, "Find anything", "Search by name, by words inside a document, or by time: “lisbon last year”, “dec 2025”.") }
+            full("hint") { EmptyState(Icons.Rounded.Search, "Find anything", "Search by name, by words inside a document, or by time: “lisbon last year”, “dec 2025”.", fill = false) }
         } else if (folders.isEmpty() && files.isEmpty()) {
-            full("none") { InlineEmpty(Icons.Rounded.SearchOff, "No matches", "Nothing in your drive matches. Try fewer words or another kind.") }
+            full("none") { EmptyState(Icons.Rounded.SearchOff, "No matches", "Nothing in your drive matches. Try fewer words or another kind.", fill = false) }
         } else {
             if (!media) folderItems(folders, drive, true, null, onFolder) { show(Overlay.FolderMenu(it)) }
             if (files.isNotEmpty()) full("found") { SectionLabel(if (files.size == 1) "1 file" else "${files.size} files") }
@@ -893,27 +896,20 @@ private fun PullRefresh(state: LibraryState, actions: DriveActions, content: @Co
 @Composable
 private fun StatusStrip(state: LibraryState, onRetry: () -> Unit) {
     val error = state.status.error
-    val text = when {
-        error != null -> "Couldn't read your drive. $error"
-        state.connection == ConnectionStatus.OFFLINE -> "You're offline. Changes you make will be sent later."
-        state.lowSpace -> "This phone is nearly full. Free up space, in the menu, removes photos that are safe in Telegram."
+    val notice = when {
+        error != null -> Triple("Couldn't read your drive", error, NoticeTone.Error)
+        state.connection == ConnectionStatus.OFFLINE -> Triple("You're offline", "Changes you make will be sent later.", NoticeTone.Info)
+        state.lowSpace -> Triple("This phone is nearly full", "Free up space, in the menu, removes photos that are safe in Telegram.", NoticeTone.Warning)
         else -> null
     }
-    val problem = error != null
-    Appear(text) { words ->
-    Surface(
-        Modifier.fillMaxWidth().padding(vertical = 8.dp), MaterialTheme.shapes.large,
-        if (problem) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) {
-        Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            Icon(Icons.Rounded.CloudOff, null)
-            Text(words, Modifier.weight(1f).padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium)
-            if (problem) TextButton(onRetry) { Text("Retry", color = MaterialTheme.colorScheme.onErrorContainer) }
-        }
+    Appear(notice) { (title, text, tone) ->
+        NoticeCard(
+            Icons.Rounded.CloudOff, title, text, Modifier.padding(vertical = 8.dp), tone,
+            action = if (tone == NoticeTone.Error) "Retry" to onRetry else null,
+        )
     }
-    }
+    UpdateCard(LocalUpdater.current ?: return, LocalUpdater.current!!.state.collectAsState().value, Modifier.padding(vertical = 8.dp))
 }
-
 @Composable
 private fun FilterRow(drive: DriveSnapshot, current: LibraryFilter?, onPick: (LibraryFilter) -> Unit) {
     val kinds = remember(drive) { drive.visibleFiles.groupingBy { it.kind }.eachCount().entries.sortedByDescending { it.value }.map { it.key } }

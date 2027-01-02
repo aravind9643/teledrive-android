@@ -1,7 +1,9 @@
 package io.aravind9643.teledrive.ui.more
 
+import io.aravind9643.core.ui.components.CorePage
+import io.aravind9643.core.ui.components.EmptyState
+import io.aravind9643.core.ui.components.InfoRow
 import io.aravind9643.core.ui.components.ActionRow
-import io.aravind9643.teledrive.ui.components.InfoRow
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material.icons.rounded.Close
@@ -52,8 +54,6 @@ import io.aravind9643.teledrive.data.model.EditAction
 import io.aravind9643.teledrive.data.protocol.Formatters
 import io.aravind9643.teledrive.ui.DriveActions
 import io.aravind9643.teledrive.ui.Load
-import io.aravind9643.teledrive.ui.components.DetailScaffold
-import io.aravind9643.teledrive.ui.components.InlineEmpty
 import io.aravind9643.teledrive.ui.components.Group
 import io.aravind9643.teledrive.ui.components.Gutter
 import io.aravind9643.teledrive.ui.components.Overlay
@@ -72,13 +72,13 @@ fun TrashScreen(drive: DriveSnapshot, leaving: Set<String>, prefs: UserPreferenc
     // Nothing here opens, so a tap brings up the same menu as the dots.
     val selection = rememberSelection()
     Box(Modifier.fillMaxSize()) {
-    DetailScaffold(
+    CorePage(
         "Trash", onBack, subtitle = "Deleted for good after ${DriveRepository.TRASH_DAYS} days",
         actions = { if (files.isNotEmpty() || folders.isNotEmpty()) TextButton({ show(Overlay.DeleteForever(files, folders)) }) { Text("Empty") } },
     ) { padding ->
         ItemGrid(padding) {
             driveItems("Files", folders, files, drive, prefs, selection, actions, { show(Overlay.FolderMenu(it)) }, { show(Overlay.FileMenu(it)) }, show)
-            if (files.isEmpty() && folders.isEmpty()) full("empty") { InlineEmpty(Icons.Rounded.Delete, "Trash is empty", "Things you delete wait here in case you change your mind.") }
+            if (files.isEmpty() && folders.isEmpty()) full("empty") { EmptyState(Icons.Rounded.Delete, "Trash is empty", "Things you delete wait here in case you change your mind.", fill = false) }
             if (kept > 0) full("kept") { Text("$kept more from Private space. Open its trash from there to see them.", Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     }
@@ -109,11 +109,11 @@ fun PrivateScreen(
     val files = remember(drive, prefs) { drive.privateFiles.sortedWith(prefs.fileOrder()) }
     val selection = rememberSelection()
     Box(Modifier.fillMaxSize()) {
-        DetailScaffold("Private space", onBack, subtitle = "Locks when you leave the app", actions = { IconButton(onTrash) { Icon(Icons.Rounded.Delete, "Trash") } }) { padding ->
+        CorePage("Private space", onBack, subtitle = "Locks when you leave the app", actions = { IconButton(onTrash) { Icon(Icons.Rounded.Delete, "Trash") } }) { padding ->
             ItemGrid(padding) {
                 driveItems("Files", drive.privateFolders, files, drive, prefs, selection, actions, onFolder, { onOpen(it, files) }, show)
                 if (files.isEmpty() && drive.privateFolders.isEmpty()) full("empty") {
-                    InlineEmpty(Icons.Rounded.Lock, "Nothing private yet", "Open the menu of any file or folder and choose Move to Private space.")
+                    EmptyState(Icons.Rounded.Lock, "Nothing private yet", "Open the menu of any file or folder and choose Move to Private space.", fill = false)
                 }
                 full("note") {
                     Text(
@@ -180,19 +180,19 @@ private fun findings(it: DriveHealth, actions: HealthActions, onLife: () -> Unit
 
 @Composable
 fun HealthScreen(health: Load<DriveHealth>, making: PreviewMaker.Progress?, onBack: () -> Unit, actions: HealthActions) =
-    DetailScaffold("Drive health", onBack, subtitle = (health as? Load.Ready)?.value?.let { "Channel: ${it.channelTitle}" }) { padding ->
+    CorePage("Drive health", onBack, subtitle = (health as? Load.Ready)?.value?.let { "Channel: ${it.channelTitle}" }) { padding ->
         var choosing by remember { mutableStateOf(false) }
         if (choosing) LifeDialog({ choosing = false }, actions.accountLife)
         ScrollColumn(padding) {
-            if (making != null) InfoRow("Making previews", 0, 1, subtitle = "${making.done} of ${making.total}", lead = { LoadingIndicator(Modifier.size(40.dp)) })
+            if (making != null) InfoRow("Making previews", 0, 1, subtitle = "${making.done} of ${making.total}", leading = { LoadingIndicator(Modifier.size(40.dp)) })
             when (health) {
                 Load.Busy -> LoadingIndicator(Modifier.padding(48.dp).size(72.dp).align(Alignment.CenterHorizontally))
-                is Load.Failed -> InlineEmpty(Icons.Rounded.Warning, "Couldn't check", health.reason, action = "Try again", onAction = actions.retry)
+                is Load.Failed -> EmptyState(Icons.Rounded.Warning, "Couldn't check", health.reason, action = "Try again", onAction = actions.retry, fill = false)
                 is Load.Ready -> Group(Modifier.padding(top = 8.dp)) {
                     // What needs a hand comes first.
                     val list = findings(health.value, actions) { choosing = true }.sortedBy { it.good }
                     list.forEachIndexed { index, it ->
-                        InfoRow(it.title, index, list.size, subtitle = it.body, lead = { StateIcon(it.good, minor = it.onFix == actions.trash || it.title.endsWith("lack a preview")) }, trailing = if (it.fix != null) { { Button(it.onFix, enabled = making == null) { Text(it.fix) } } } else null)
+                        InfoRow(it.title, index, list.size, subtitle = it.body, leading = { StateIcon(it.good, minor = it.onFix == actions.trash || it.title.endsWith("lack a preview")) }, trailing = if (it.fix != null) { { Button(it.onFix, enabled = making == null) { Text(it.fix) } } } else null)
                     }
                 }
             }
@@ -218,13 +218,13 @@ private fun StateIcon(good: Boolean, minor: Boolean = false) = if (minor) Icon(I
 else Icon(Icons.Rounded.Warning, "Needs attention", tint = MaterialTheme.colorScheme.error)
 
 @Composable
-fun WaitingScreen(edits: List<PendingEditEntity>, drive: DriveSnapshot, onBack: () -> Unit) = DetailScaffold("Waiting changes", onBack) { padding ->
+fun WaitingScreen(edits: List<PendingEditEntity>, drive: DriveSnapshot, onBack: () -> Unit) = CorePage("Waiting changes", onBack) { padding ->
     ScrollColumn(padding) {
-        if (edits.isEmpty()) InlineEmpty(Icons.Rounded.CloudDone, "All caught up", "Every change you made is in Telegram.")
+        if (edits.isEmpty()) EmptyState(Icons.Rounded.CloudDone, "All caught up", "Every change you made is in Telegram.", fill = false)
         else {
             Text("Saved on this phone and sent in order as soon as Telegram can be reached.", Modifier.padding(bottom = 16.dp), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             val shown = edits.take(100)
-            Group { shown.forEachIndexed { index, edit -> InfoRow(if (drive.file(edit.targetId)?.let(drive::isPrivate) == true || drive.isPrivate(edit.targetId)) "Something in Private space" else edit.targetName, index, shown.size, subtitle = edit.describe(drive), lead = { Icon(Icons.Rounded.Info, null) }) } }
+            Group { shown.forEachIndexed { index, edit -> InfoRow(if (drive.file(edit.targetId)?.let(drive::isPrivate) == true || drive.isPrivate(edit.targetId)) "Something in Private space" else edit.targetName, index, shown.size, subtitle = edit.describe(drive), leading = { Icon(Icons.Rounded.Info, null) }) } }
         }
     }
 }

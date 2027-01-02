@@ -1,9 +1,10 @@
 package io.aravind9643.teledrive.ui.activity
 
+import io.aravind9643.core.ui.motion.arrive
+import io.aravind9643.core.format.formatFileSize
 import io.aravind9643.core.ui.components.ActionRow
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.animateColorAsState
-import io.aravind9643.teledrive.ui.components.arrive
 import io.aravind9643.core.ui.motion.pop
 import io.aravind9643.core.ui.motion.IconSwap
 import io.aravind9643.core.ui.motion.glide
@@ -174,14 +175,14 @@ private fun SafetyCard(state: ActivityState, failed: Int, running: List<Transfer
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     LinearWavyProgressIndicator(glide(if (total > 0) (moved.toFloat() / total).coerceIn(0f, 1f) else 0f)::value, Modifier.fillMaxWidth(), color = content, trackColor = content.copy(alpha = 0.24f))
                     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-                        Text("${Formatters.formatBytes(moved)} of ${Formatters.formatBytes(total)}", style = MaterialTheme.typography.labelLarge)
+                        Text("${formatFileSize(moved)} of ${formatFileSize(total)}", style = MaterialTheme.typography.labelLarge)
                         if (speed > 0) Text(Formatters.formatSpeed(speed), style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
                 Stat("${state.drive.files.size}", "files")
-                Stat(Formatters.formatBytes(state.drive.files.sumOf { it.sizeBytes }), "in your channel")
+                Stat(formatFileSize(state.drive.files.sumOf { it.sizeBytes }), "in your channel")
                 if (state.backedUp > 0) Stat("${state.backedUp}", "backed up")
             }
         }
@@ -204,13 +205,13 @@ private fun TransferRow(item: TransferItem, state: ActivityState, actions: Drive
     val held = item.status == TransferStatus.QUEUED && !item.isBackup && (forWifi || state.prefs.holdLargeOnMobile && item.totalBytes >= DataRules.LARGE && !item.options.anyNetwork)
     val way = if (item.type == TransferType.UPLOAD) "Upload" else if (item.options.saveTo != null) "Download to phone" else "Offline copy"
     val text = when (item.status) {
-        TransferStatus.QUEUED -> if (item.isBackup) "Backup, waits for its Wi-Fi and charging rules" else if (forWifi) "Waits for Wi-Fi, ${Formatters.formatBytes(item.totalBytes)}" else "$way, ${Formatters.formatBytes(item.totalBytes)}"
+        TransferStatus.QUEUED -> if (item.isBackup) "Backup, waits for its Wi-Fi and charging rules" else if (forWifi) "Waits for Wi-Fi, ${formatFileSize(item.totalBytes)}" else "$way, ${formatFileSize(item.totalBytes)}"
         TransferStatus.RUNNING -> listOfNotNull(
-            "${Formatters.formatBytes(moved)} of ${Formatters.formatBytes(item.totalBytes)}",
+            "${formatFileSize(moved)} of ${formatFileSize(item.totalBytes)}",
             live?.bytesPerSecond?.takeIf { it > 0 }?.let(Formatters::formatSpeed),
         ).joinToString(" · ")
-        TransferStatus.PAUSED -> "Paused at ${Formatters.formatBytes(moved)} of ${Formatters.formatBytes(item.totalBytes)}"
-        TransferStatus.COMPLETED -> "$way, ${Formatters.formatBytes(item.totalBytes)}"
+        TransferStatus.PAUSED -> "Paused at ${formatFileSize(moved)} of ${formatFileSize(item.totalBytes)}"
+        TransferStatus.COMPLETED -> "$way, ${formatFileSize(item.totalBytes)}"
         TransferStatus.FAILED -> item.errorMessage ?: "That didn't work."
         TransferStatus.CANCELLED -> "Cancelled"
     }
@@ -236,7 +237,7 @@ private fun TransferRow(item: TransferItem, state: ActivityState, actions: Drive
                         val (icon, word) = if (going) Icons.Rounded.Pause to "Pause" else if (item.status == TransferStatus.PAUSED) Icons.Rounded.PlayArrow to "Resume" else Icons.Rounded.Refresh to "Retry"
                         IconButton({ if (going) actions.pause(item.id) else actions.resume(item.id) }) { IconSwap(icon, "$word $name") }
                     }
-                    TransferStatus.COMPLETED -> Icon(Icons.Rounded.CheckCircle, "Finished", Modifier.padding(12.dp).arrive(), tint = MaterialTheme.colorScheme.tertiary)
+                    TransferStatus.COMPLETED -> Icon(Icons.Rounded.CheckCircle, "Finished", Modifier.padding(12.dp).arrive(0), tint = MaterialTheme.colorScheme.tertiary)
                     TransferStatus.CANCELLED -> Unit
                 }
                 if (item.status != TransferStatus.COMPLETED && item.status != TransferStatus.CANCELLED) {

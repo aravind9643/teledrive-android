@@ -1,5 +1,6 @@
 package io.aravind9643.teledrive.data.transfer
 
+import io.aravind9643.core.format.formatFileSize
 import io.aravind9643.teledrive.data.protocol.Formatters
 import android.os.ParcelFileDescriptor
 import android.content.Context
@@ -63,7 +64,7 @@ class FileFetcher(
         }
         val target = File(assembledDir, "${file.id}_${file.safeName}")
         if (target.length() == file.sizeBytes) return@withContext target
-        if (!assembledDir.hasRoomFor(file.sizeBytes)) throw TransferException("This needs ${Formatters.formatBytes(file.sizeBytes)} of free space on the phone.")
+        if (!assembledDir.hasRoomFor(file.sizeBytes)) throw TransferException("This needs ${formatFileSize(file.sizeBytes)} of free space on the phone.")
         val partial = File(target.path + ".partial")
         try {
             FileOutputStream(partial).use { out ->

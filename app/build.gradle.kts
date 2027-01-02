@@ -94,7 +94,6 @@ dependencies {
 
     implementation(core.androidx.work.runtime)
     implementation(core.androidx.datastore.preferences)
-    implementation(core.androidx.biometric)
     implementation(core.androidx.security.crypto)
 
     implementation(core.media3.exoplayer)

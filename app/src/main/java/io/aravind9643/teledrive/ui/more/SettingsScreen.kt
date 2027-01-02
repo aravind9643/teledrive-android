@@ -1,5 +1,12 @@
 package io.aravind9643.teledrive.ui.more
 
+import io.aravind9643.core.lock.AppLock
+import io.aravind9643.core.lock.LockRow
+import androidx.compose.runtime.collectAsState
+import io.aravind9643.core.ui.components.ConfirmDialog
+import io.aravind9643.core.ui.components.CorePage
+import io.aravind9643.core.ui.components.SettingsGroup
+import io.aravind9643.core.format.formatFileSize
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.animateDpAsState
@@ -99,7 +106,6 @@ import io.aravind9643.teledrive.data.drive.DriveStatus
 import io.aravind9643.teledrive.data.local.UserPreferences
 import io.aravind9643.teledrive.data.protocol.Formatters
 import io.aravind9643.teledrive.data.telegram.TelegramUser
-import io.aravind9643.teledrive.ui.components.DetailScaffold
 import io.aravind9643.teledrive.ui.components.Group
 import io.aravind9643.teledrive.ui.components.Gutter
 import io.aravind9643.teledrive.ui.components.RowIcon
@@ -109,8 +115,6 @@ import io.aravind9643.teledrive.ui.theme.style
 class SettingsActions(
     val back: () -> Unit = {},
     val look: (ThemeSettings) -> Unit = {},
-    val appLock: (Boolean) -> Unit = {},
-    val autoLock: (Int) -> Unit = {},
     val privateSpace: () -> Unit = {},
     val health: () -> Unit = {},
     val rebuild: () -> Unit = {},
@@ -141,12 +145,12 @@ enum class SettingsPage(val title: String, val icon: ImageVector) {
 @Composable
 fun SettingsScreen(
     user: TelegramUser?, drive: DriveSnapshot, status: DriveStatus, prefs: UserPreferences, waitingEdits: Int, actions: SettingsActions,
-    update: UpdateState = UpdateState.Idle, look: ThemeSettings = ThemeSettings(),
+    update: UpdateState = UpdateState.Idle, look: ThemeSettings = ThemeSettings(), lockOn: Boolean = false,
 ) {
     var signingOut by remember { mutableStateOf(false) }
-    DetailScaffold("Settings", actions.back) { padding ->
+    CorePage("Settings", actions.back) { padding ->
         ScrollColumn(padding) {
-            val stored = remember(drive) { "${Formatters.formatBytes(drive.files.sumOf { it.sizeBytes })} in ${if (drive.files.size == 1) "1 file" else "${drive.files.size} files"}" }
+            val stored = remember(drive) { "${formatFileSize(drive.files.sumOf { it.sizeBytes })} in ${if (drive.files.size == 1) "1 file" else "${drive.files.size} files"}" }
             if (user != null) Account(user)
 
             Group(Modifier.padding(top = 16.dp)) {
@@ -155,7 +159,7 @@ fun SettingsScreen(
                 Topic("Offline copies", drive.offlineFiles.size.let { if (it == 0) "Nothing kept on this phone" else if (it == 1) "1 file on this phone" else "$it files on this phone" }, Icons.Rounded.DownloadDone, 2, 3, actions.offline)
             }
             Group(Modifier.padding(top = 16.dp)) {
-                SettingsPage.entries.forEachIndexed { index, page -> Topic(page.title, page.summary(status, prefs, update, look), page.icon, index, SettingsPage.entries.size) { actions.page(page) } }
+                SettingsPage.entries.forEachIndexed { index, page -> Topic(page.title, page.summary(status, prefs, update, look, lockOn), page.icon, index, SettingsPage.entries.size) { actions.page(page) } }
             }
             Group(Modifier.padding(top = 16.dp)) {
                 Topic("Sign out", "Your files stay in Telegram", Icons.AutoMirrored.Rounded.Logout, 0, 1) { signingOut = true }
@@ -163,27 +167,19 @@ fun SettingsScreen(
             Text("TeleDrive ${BuildConfig.VERSION_NAME}", Modifier.fillMaxWidth().padding(24.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
     }
-    if (signingOut) AlertDialog(
-        onDismissRequest = { signingOut = false },
-        title = { Text("Sign out?") },
-        text = {
-            Text(
-                (if (waitingEdits > 0) "$waitingEdits changes haven't reached Telegram and will be lost. " else "") +
-                    "Offline copies and unfinished transfers are removed from this phone. Your files stay in Telegram.",
-            )
-        },
-        confirmButton = {
-            Button({ signingOut = false; actions.signOut() }, colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.onError)) { Text("Sign out") }
-        },
-        dismissButton = { TextButton({ signingOut = false }) { Text("Stay signed in") } },
+    if (signingOut) ConfirmDialog(
+        "Sign out?",
+        (if (waitingEdits > 0) "$waitingEdits changes haven't reached Telegram and will be lost. " else "") +
+            "Offline copies and unfinished transfers are removed from this phone. Your files stay in Telegram.",
+        "Sign out", { signingOut = false }, icon = Icons.AutoMirrored.Rounded.Logout, destructive = true, onConfirm = actions.signOut,
     )
 }
 
 /** How a page is set, so most questions are answered without opening it. */
-private fun SettingsPage.summary(status: DriveStatus, prefs: UserPreferences, update: UpdateState, look: ThemeSettings): String = when (this) {
+private fun SettingsPage.summary(status: DriveStatus, prefs: UserPreferences, update: UpdateState, look: ThemeSettings, lockOn: Boolean): String = when (this) {
     SettingsPage.LOOK -> (if (look.mode == ThemeMode.SYSTEM) "Theme follows your phone" else "${look.mode.label} theme") + if (look.dynamicColor && Build.VERSION.SDK_INT >= 31) ", wallpaper colours" else ""
     SettingsPage.DATA -> if (prefs.holdLargeOnMobile) "Large files wait for Wi-Fi" else "Large files use mobile data too"
-    SettingsPage.PRIVACY -> if (prefs.appLockEnabled) "App lock is on" else "App lock is off"
+    SettingsPage.PRIVACY -> if (lockOn) "App lock is on" else "App lock is off"
     SettingsPage.DRIVE -> if (status.syncing) "Reading, ${status.messagesRead} items so far" else "Channel, health and sync"
     SettingsPage.UPDATES -> update.summary
     SettingsPage.ABOUT -> "How it works, problems and licences"
@@ -193,20 +189,19 @@ private fun SettingsPage.summary(status: DriveStatus, prefs: UserPreferences, up
 @Composable
 fun SettingsPageScreen(
     page: SettingsPage, status: DriveStatus, prefs: UserPreferences, actions: SettingsActions,
-    update: UpdateState = UpdateState.Idle, look: ThemeSettings = ThemeSettings(), updater: AppUpdater? = null,
+    update: UpdateState = UpdateState.Idle, look: ThemeSettings = ThemeSettings(), updater: AppUpdater? = null, lock: AppLock? = null,
 ) {
     var licences by remember { mutableStateOf(false) }
     var how by remember { mutableStateOf(false) }
     val browser = androidx.compose.ui.platform.LocalUriHandler.current
     if (how) HowDialog { how = false }
     if (licences) LicencesDialog { licences = false }
-    DetailScaffold(page.title, actions.back) { padding ->
+    CorePage(page.title, actions.back) { padding ->
         ScrollColumn(padding) {
             when (page) {
                 SettingsPage.LOOK -> {
                     AppearanceSection(look, actions.look)
-                    SectionLabel("Home")
-            Group {
+                    SettingsGroup("Home") {
                 SwitchRow(Icons.Rounded.History, "Show opened files on Home", prefs.showRecent, 0, 1, onChange = actions.showRecent)
             }
                 }
@@ -219,10 +214,11 @@ fun SettingsPageScreen(
                 }
                 SettingsPage.PRIVACY -> {
             Group {
-                val rows = if (prefs.appLockEnabled) 4 else 3
-                SwitchRow(Icons.Rounded.Fingerprint, "App lock", prefs.appLockEnabled, 0, rows, subtitle = "Ask for your fingerprint, face or screen lock", onChange = actions.appLock)
-                androidx.compose.animation.AnimatedVisibility(prefs.appLockEnabled) { AutoLockRow(prefs.autoLockMinutes, actions.autoLock, 1, 4) }
-                SwitchRow(Icons.Rounded.AttachFile, "Show the drive in other apps", prefs.showInPicker && !prefs.appLockEnabled, rows - 2, rows, subtitle = if (prefs.appLockEnabled) "Off while app lock is on" else "Attach drive files from Android's file picker", enabled = !prefs.appLockEnabled, onChange = actions.inPicker)
+                val lockOn = lock?.enabled?.collectAsState()?.value ?: false
+                val rows = if (lockOn) 4 else 3
+                if (lock != null) LockRow(lock, 0, rows)
+                androidx.compose.animation.AnimatedVisibility(lockOn) { if (lock != null) AutoLockRow(lock, 1, 4) }
+                SwitchRow(Icons.Rounded.AttachFile, "Show the drive in other apps", prefs.showInPicker && !lockOn, rows - 2, rows, subtitle = if (lockOn) "Off while app lock is on" else "Attach drive files from Android's file picker", enabled = !lockOn, onChange = actions.inPicker)
                 ActionRow(Icons.Rounded.Lock, "Private space", rows - 1, rows, subtitle = "Files kept out of Home, Photos and search", onClick = actions.privateSpace)
             }
                 }
@@ -342,7 +338,7 @@ fun StorageCard(drive: DriveSnapshot) {
     Surface(Modifier.fillMaxWidth(), MaterialTheme.shapes.extraLarge, MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.padding(20.dp), Arrangement.spacedBy(16.dp)) {
             Column {
-                Text(Formatters.formatBytes(total), style = MaterialTheme.typography.displaySmallEmphasized)
+                Text(formatFileSize(total), style = MaterialTheme.typography.displaySmallEmphasized)
                 Text("${drive.files.size} files, trash included", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (kinds.isNotEmpty()) {
@@ -355,7 +351,7 @@ fun StorageCard(drive: DriveSnapshot) {
                     kinds.forEach { (kind, bytes) ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(14.dp).clip(kind.style.polygon.toShape()).background(kind.style.content))
-                            Text("${kind.style.label} ${Formatters.formatBytes(bytes)}", style = MaterialTheme.typography.bodyMedium)
+                            Text("${kind.style.label} ${formatFileSize(bytes)}", style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }
@@ -365,8 +361,10 @@ fun StorageCard(drive: DriveSnapshot) {
 }
 
 @Composable
-private fun AutoLockRow(minutes: Int, onPick: (Int) -> Unit, index: Int, count: Int) {
+private fun AutoLockRow(lock: AppLock, index: Int, count: Int) {
     var open by remember { mutableStateOf(false) }
+    var minutes by remember { mutableStateOf((lock.lockAfterMillis / 60_000L).toInt()) }
+    val onPick = { value: Int -> minutes = value; lock.lockAfterMillis = value * 60_000L }
     fun label(value: Int) = when (value) { 0 -> "Right away"; 1 -> "After 1 minute"; else -> "After $value minutes" }
     Box {
         ActionRow(Icons.Rounded.Timer, "Lock again", index, count, subtitle = "${label(minutes)} outside the app") { open = true }

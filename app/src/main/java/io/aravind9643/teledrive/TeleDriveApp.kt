@@ -1,5 +1,6 @@
 package io.aravind9643.teledrive
 
+import io.aravind9643.core.ui.notify.ensureChannel
 import coil3.memory.MemoryCache
 import android.app.Application
 import android.app.NotificationChannel
@@ -15,10 +16,7 @@ class TeleDriveApp : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         super.onCreate()
-        getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL_TRANSFERS, getString(R.string.channel_transfers_name), NotificationManager.IMPORTANCE_LOW)
-                .apply { description = getString(R.string.channel_transfers_desc) },
-        )
+        ensureChannel(this, CHANNEL_TRANSFERS, getString(R.string.channel_transfers_name), NotificationManager.IMPORTANCE_LOW, getString(R.string.channel_transfers_desc))
     }
 
     override fun newImageLoader(context: PlatformContext) = ImageLoader.Builder(context)

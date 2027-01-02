@@ -1,5 +1,7 @@
 package io.aravind9643.teledrive.ui.viewer
 
+import io.aravind9643.core.format.formatFileSize
+import io.aravind9643.core.format.formatDuration
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.slideInVertically
 import io.aravind9643.core.ui.motion.glide
@@ -225,7 +227,7 @@ private fun Plain(file: DriveFile, text: String, action: @Composable () -> Unit 
     Column(Modifier.fillMaxSize().padding(32.dp), Arrangement.spacedBy(16.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
         KindBadge(file.kind, size = 128.dp)
         Text(file.name, style = MaterialTheme.typography.titleLargeEmphasized, textAlign = TextAlign.Center)
-        Text("${Formatters.formatBytes(file.sizeBytes)}. $text", style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, color = Color.White.copy(alpha = 0.8f))
+        Text("${formatFileSize(file.sizeBytes)}. $text", style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, color = Color.White.copy(alpha = 0.8f))
         action()
     }
 
@@ -362,7 +364,7 @@ private fun Resumed(at: Long, modifier: Modifier, onGone: () -> Unit, onStartOve
     LaunchedEffect(at) { delay(8_000); onGone() }
     Surface(modifier, MaterialTheme.shapes.extraLarge, MaterialTheme.colorScheme.surfaceContainerHigh) {
         Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Resumed from ${Formatters.formatDuration((at / 1000).toInt())}")
+            Text("Resumed from ${formatDuration(((at / 1000).toInt()) * 1000L)}")
             TextButton(onStartOver) { Text("Start over") }
         }
     }
@@ -436,8 +438,8 @@ private fun AudioPage(file: DriveFile, active: Boolean, source: ViewerSource, au
         Column(Modifier.widthIn(max = 480.dp)) {
             Slider(position.toFloat().coerceIn(0f, length.toFloat().coerceAtLeast(1f)), { position = it.toLong(); player.seekTo(it.toLong()) }, Modifier.semantics { contentDescription = "Position" }, valueRange = 0f..length.toFloat().coerceAtLeast(1f))
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-                Text(Formatters.formatDuration((position / 1000).toInt()))
-                Text(Formatters.formatDuration((length / 1000).toInt()))
+                Text(formatDuration(((position / 1000).toInt()) * 1000L))
+                Text(formatDuration(((length / 1000).toInt()) * 1000L))
             }
         }
         // A song wants small steps, a talk or a book bigger ones.

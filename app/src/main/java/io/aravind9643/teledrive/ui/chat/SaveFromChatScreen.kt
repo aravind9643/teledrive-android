@@ -1,5 +1,8 @@
 package io.aravind9643.teledrive.ui.chat
 
+import io.aravind9643.core.ui.components.CorePage
+import io.aravind9643.core.format.formatFileSize
+import io.aravind9643.core.format.formatRelativeTime
 import io.aravind9643.core.ui.components.ActionRow
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -44,8 +47,6 @@ import io.aravind9643.teledrive.data.chat.TelegramChats
 import io.aravind9643.teledrive.data.drive.DriveSnapshot
 import io.aravind9643.teledrive.data.protocol.Formatters
 import io.aravind9643.teledrive.ui.components.ChatList
-import io.aravind9643.teledrive.ui.components.DetailScaffold
-import io.aravind9643.teledrive.ui.components.InlineEmpty
 import io.aravind9643.core.ui.components.EmptyState
 import androidx.compose.foundation.layout.Box
 import io.aravind9643.teledrive.ui.components.FolderPicker
@@ -63,7 +64,7 @@ fun SaveFromChatScreen(
     var chat by remember { mutableStateOf<TelegramChat?>(null) }
     BackHandler(chat != null) { chat = null }
     val open = chat
-    if (open == null) DetailScaffold("Save from a chat", onBack, subtitle = "Copies go straight into your drive") { padding ->
+    if (open == null) CorePage("Save from a chat", onBack, subtitle = "Copies go straight into your drive") { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = Gutter)) { ChatList({ true }) { chat = it } }
     } else ChatFiles(open, drive, { chat = null }, load) { items, folder -> onSave(open, items, folder) }
 }
@@ -100,13 +101,13 @@ private fun ChatFiles(
     }
     LaunchedEffect(page) { if (page > 0 && next != 0L) read(next) }
 
-    DetailScaffold(
+    CorePage(
         chat.title, onBack, subtitle = chat.kind,
         floatingActionButton = {
             if (chosen.isNotEmpty()) ExtendedFloatingActionButton({ picking = true }) { Icon(Icons.Rounded.CloudDownload, null, Modifier.padding(end = 12.dp)); Text("Save ${chosen.size}") }
         },
     ) { padding ->
-        if (!chat.canCopy) return@DetailScaffold Box(Modifier.padding(padding)) { EmptyState(Icons.Rounded.Block, "Saving is turned off", "The people who run this chat don't let its content be copied.") }
+        if (!chat.canCopy) return@CorePage Box(Modifier.padding(padding)) { EmptyState(Icons.Rounded.Block, "Saving is turned off", "The people who run this chat don't let its content be copied.") }
         LazyColumn(
             Modifier.fillMaxSize(), contentPadding = PaddingValues(Gutter, padding.calculateTopPadding(), Gutter, padding.calculateBottomPadding() + 104.dp),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
@@ -128,11 +129,11 @@ private fun ChatFiles(
             else {
                 itemsIndexed(shown, key = { _, it -> it.messageId }) { index, item ->
                     val on = item.messageId in chosen
-                    ActionRow(null, item.name, index, shown.size, subtitle = "${Formatters.formatBytes(item.sizeBytes)} · ${Formatters.formatRelativeDate(item.sentAt)}", leading = { KindBadge(item.kind, size = 44.dp) }, trailing = { Checkbox(on, null) }) { chosen = if (on) chosen - item.messageId else chosen + (item.messageId to item) }
+                    ActionRow(null, item.name, index, shown.size, subtitle = "${formatFileSize(item.sizeBytes)} · ${formatRelativeTime(item.sentAt)}", leading = { KindBadge(item.kind, size = 44.dp) }, trailing = { Checkbox(on, null) }) { chosen = if (on) chosen - item.messageId else chosen + (item.messageId to item) }
                 }
                 val trouble = problem
                 if (trouble != null) item("problem") { Text(trouble, Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error) }
-                else if (shown.isEmpty()) item("empty") { InlineEmpty(Icons.Rounded.SearchOff, "Nothing here", "This chat has no files of this kind.") }
+                else if (shown.isEmpty()) item("empty") { EmptyState(Icons.Rounded.SearchOff, "Nothing here", "This chat has no files of this kind.", fill = false) }
                 if (next != 0L) item("more") { TextButton({ page++ }, Modifier.fillMaxWidth()) { Text("Show older") } }
             }
         }

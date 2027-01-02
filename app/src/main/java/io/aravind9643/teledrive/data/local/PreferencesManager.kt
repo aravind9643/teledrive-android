@@ -27,8 +27,6 @@ data class UserPreferences(
     val viewMode: ViewMode = ViewMode.LIST,
     val sortField: SortField = SortField.DATE,
     val sortDirection: SortDirection = SortDirection.DESC,
-    val appLockEnabled: Boolean = false,
-    val autoLockMinutes: Int = 5,
     val backupEnabled: Boolean = false,
     val backupMobile: MobileBackup = MobileBackup.NEVER,
     val backupVideos: Boolean = true,
@@ -142,8 +140,6 @@ class PreferencesManager(private val context: Context) : CheckpointStore {
             viewMode = p[Keys.VIEW].toEnum(ViewMode.LIST),
             sortField = p[Keys.SORT_FIELD].toEnum(SortField.DATE),
             sortDirection = p[Keys.SORT_DIRECTION].toEnum(SortDirection.DESC),
-            appLockEnabled = p[Keys.APP_LOCK] ?: false,
-            autoLockMinutes = p[Keys.AUTO_LOCK] ?: 5,
             backupEnabled = p[Keys.BACKUP] ?: false,
             backupMobile = p.mobileBackup(),
             backupVideos = p[Keys.BACKUP_VIDEOS] ?: true,
@@ -183,8 +179,19 @@ class PreferencesManager(private val context: Context) : CheckpointStore {
         return old
     }
     suspend fun setViewMode(value: ViewMode) = set(Keys.VIEW, value.name)
-    suspend fun setAppLock(value: Boolean) = set(Keys.APP_LOCK, value)
-    suspend fun setAutoLockMinutes(value: Int) = set(Keys.AUTO_LOCK, value)
+    /**
+     * The app lock as 1.0.0 kept it: on or off, and minutes away before it asks again. Handed to the shared AppLock
+     * once and forgotten here. Null when there is nothing left to hand over.
+     */
+    suspend fun takeOldLock(): Pair<Boolean, Int>? {
+        var old: Pair<Boolean, Int>? = null
+        context.dataStore.edit { p ->
+            if (Keys.APP_LOCK in p) old = (p[Keys.APP_LOCK] ?: false) to (p[Keys.AUTO_LOCK] ?: 5)
+            p.remove(Keys.APP_LOCK)
+            p.remove(Keys.AUTO_LOCK)
+        }
+        return old
+    }
     suspend fun setBackupEnabled(value: Boolean) = set(Keys.BACKUP, value)
     suspend fun setBackupMobile(value: MobileBackup) = set(Keys.BACKUP_MOBILE, value.name)
     suspend fun setBackupVideos(value: Boolean) = set(Keys.BACKUP_VIDEOS, value)

@@ -1,5 +1,7 @@
 package io.aravind9643.teledrive
 
+import io.aravind9643.core.lock.AppLock
+import io.aravind9643.core.lock.LockScreen
 import io.aravind9643.core.ui.theme.CoreTheme
 import io.aravind9643.core.ui.theme.isDark
 import io.aravind9643.core.update.UpdateDialog
@@ -42,13 +44,11 @@ import io.aravind9643.teledrive.data.telegram.AuthStep
 import io.aravind9643.teledrive.data.transfer.TelegramDataSource
 import io.aravind9643.teledrive.ui.DriveRoot
 import io.aravind9643.teledrive.ui.DriveViewModel
-import io.aravind9643.teledrive.ui.LockScreen
 import io.aravind9643.teledrive.ui.MoreViewModel
 import io.aravind9643.teledrive.ui.Request
 import io.aravind9643.teledrive.ui.auth.AuthActions
 import io.aravind9643.teledrive.ui.auth.AuthScreen
 import io.aravind9643.teledrive.ui.viewer.ViewerSource
-import io.aravind9643.teledrive.util.BiometricHelper
 import java.io.File
 
 class MainActivity : FragmentActivity() {
@@ -89,7 +89,8 @@ class MainActivity : FragmentActivity() {
         setContent {
             val prefs = drive.preferences.collectAsStateWithLifecycle().value ?: return@setContent
             val auth by drive.auth.collectAsStateWithLifecycle()
-            val unlocked by drive.unlocked.collectAsStateWithLifecycle()
+            val locked by graph.lock.isLocked.collectAsStateWithLifecycle()
+            val lockOn by graph.lock.enabled.collectAsStateWithLifecycle()
             val privateOpen by drive.privateOpen.collectAsStateWithLifecycle()
             val look by graph.themes.settings.collectAsStateWithLifecycle()
             val dark = isDark(look.mode)
@@ -98,14 +99,14 @@ class MainActivity : FragmentActivity() {
                 enableEdgeToEdge(bars, bars)
             }
             // Keeps contents out of screenshots and the recent apps list.
-            val secure = prefs.appLockEnabled || privateOpen
+            val secure = lockOn || privateOpen
             LaunchedEffect(secure) {
                 if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
             }
             val screens = rememberSaveableStateHolder()
-            CoreTheme(look) { CompositionLocalProvider(LocalThemeSettings provides look) {
+            CoreTheme(look) { CompositionLocalProvider(LocalThemeSettings provides look, io.aravind9643.teledrive.ui.components.LocalUpdater provides graph.updater) {
                 when {
-                    prefs.appLockEnabled && !unlocked -> LockScreen { confirmOwner("Unlock TeleDrive") { drive.unlock() } }
+                    locked -> LockScreen(graph.lock::unlock, title = "TeleDrive is locked")
                     auth.step is AuthStep.SignedIn -> screens.SaveableStateProvider("drive") {
                         DriveRoot(drive, more, source, request, { request = null }, ::confirmOwner)
                     }
@@ -115,8 +116,8 @@ class MainActivity : FragmentActivity() {
                         if (choosingProxy) ProxyPage(more) { choosingProxy = false } else AuthScreen(auth, authActions)
                     }
                 }
-                if (!prefs.appLockEnabled || unlocked) Updates()
-                if (!prefs.appLockEnabled || unlocked) offered?.let { ProxyOffer(it, { offered = null }, more::addProxy) }
+                if (!locked) Updates()
+                if (!locked) offered?.let { ProxyOffer(it, { offered = null }, more::addProxy) }
             } }
         }
     }
@@ -128,12 +129,15 @@ class MainActivity : FragmentActivity() {
 
     override fun onStart() {
         super.onStart()
-        drive.onReturn()
+        (application as TeleDriveApp).graph.lock.onStart()
     }
 
     override fun onStop() {
+        if (!isChangingConfigurations) {
+            (application as TeleDriveApp).graph.lock.onStop()
+            drive.onLeave()
+        }
         super.onStop()
-        if (!isChangingConfigurations) drive.onLeave()
     }
 
     private fun handle(intent: Intent) {
@@ -153,7 +157,7 @@ class MainActivity : FragmentActivity() {
     private fun foreign(uris: List<Uri>) = uris.filter { it.scheme == "content" && it.authority !in setOf(null, "$packageName.fileprovider", "$packageName.documents") }
 
     private fun confirmOwner(reason: String, then: () -> Unit) =
-        BiometricHelper.authenticate(this, "TeleDrive", reason, then) { drive.say(it) }
+        AppLock.authenticate(this, "TeleDrive", reason, then) { it?.let(drive::say) }
 
     companion object {
         const val ACTION_FOLDER = "io.aravind9643.teledrive.action.FOLDER"

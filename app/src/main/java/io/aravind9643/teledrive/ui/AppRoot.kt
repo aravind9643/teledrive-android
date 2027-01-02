@@ -1,5 +1,6 @@
 package io.aravind9643.teledrive.ui
 
+import io.aravind9643.core.format.formatFileSize
 import io.aravind9643.core.ui.motion.pop
 import io.aravind9643.teledrive.ui.more.SettingsPageScreen
 import io.aravind9643.teledrive.ui.more.SettingsPage
@@ -366,8 +367,6 @@ fun DriveRoot(
             val library = LibraryState(drive, status, connection, prefs, recent, user?.initials.orEmpty(), unfinished, highlight, moving(transfers, progress), vm.preferences.collectAsStateWithLifecycle().value?.backupEnabled == false && !backupTurnedDown, lowSpace)
             val settings = SettingsActions(
                 back, look = { new -> more.themes.update { new } },
-                appLock = { on -> confirmOwner(if (on) "Lock TeleDrive" else "Turn off app lock") { vm.unlock(); more.setAppLock(on) } },
-                autoLock = more::setAutoLock,
                 privateSpace = { confirmOwner("Open Private space") { vm.openPrivate(); nav.navigate(PrivateRoute) } },
                 health = { go(HealthRoute) },
                 rebuild = { vm.refresh(full = true) }, signOut = { more.signOut { vm.say(it) } },
@@ -388,7 +387,7 @@ fun DriveRoot(
                     )
                     val account = @Composable { AccountButton(user?.initials.orEmpty(), links.settings) }
                     val openPrivate = { confirmOwner("Open Private space") { vm.openPrivate(); nav.navigate(PrivateRoute) } }
-                    val stored = remember(drive) { Formatters.formatBytes(drive.files.sumOf { it.sizeBytes }) }
+                    val stored = remember(drive) { formatFileSize(drive.files.sumOf { it.sizeBytes }) }
                     DriveMenu(
                         menu,
                         MenuNotes(
@@ -453,12 +452,12 @@ fun DriveRoot(
                 composable<SettingsRoute> {
                     val update by more.updater.state.collectAsStateWithLifecycle()
                     val look by more.themes.settings.collectAsStateWithLifecycle()
-                    SettingsScreen(user, drive, status, prefs, edits.size, settings, update, look)
+                    SettingsScreen(user, drive, status, prefs, edits.size, settings, update, look, more.lock.enabled.collectAsStateWithLifecycle().value)
                 }
                 composable<SettingsPageRoute> { entry ->
                     val update by more.updater.state.collectAsStateWithLifecycle()
                     val look by more.themes.settings.collectAsStateWithLifecycle()
-                    SettingsPageScreen(SettingsPage.valueOf(entry.toRoute<SettingsPageRoute>().page), status, prefs, settings, update, look, more.updater)
+                    SettingsPageScreen(SettingsPage.valueOf(entry.toRoute<SettingsPageRoute>().page), status, prefs, settings, update, look, more.updater, more.lock)
                 }
                 composable<BackupRoute> {
                     val folders by more.folders.collectAsStateWithLifecycle()
@@ -652,18 +651,6 @@ fun AddMenu(onFiles: () -> Unit, onPhotos: () -> Unit, onFolder: () -> Unit, onT
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-fun LockScreen(onUnlock: () -> Unit) {
-    LaunchedEffect(Unit) { onUnlock() }
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-        Column(Modifier.fillMaxSize().padding(32.dp), Arrangement.spacedBy(16.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
-            ShapeIcon(Icons.Rounded.Lock, MaterialShapes.Cookie9Sided, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer, size = 144.dp)
-            Text("TeleDrive is locked", style = MaterialTheme.typography.headlineMediumEmphasized)
-            Button(onUnlock, Modifier.semantics { contentDescription = "Unlock TeleDrive" }) { Text("Unlock") }
         }
     }
 }

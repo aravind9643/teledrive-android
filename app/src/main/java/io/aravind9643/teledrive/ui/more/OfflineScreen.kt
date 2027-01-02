@@ -1,9 +1,13 @@
 package io.aravind9643.teledrive.ui.more
 
+import io.aravind9643.core.ui.components.CorePage
+import io.aravind9643.core.ui.components.EmptyState
+import io.aravind9643.core.ui.components.InfoRow
+import io.aravind9643.core.ui.components.SettingsGroup
+import io.aravind9643.core.format.formatFileSize
 import io.aravind9643.core.ui.components.SwitchRow
 import io.aravind9643.core.ui.components.SectionLabel
 import io.aravind9643.core.ui.components.ConfirmDialog
-import io.aravind9643.teledrive.ui.components.InfoRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -31,8 +35,6 @@ import io.aravind9643.teledrive.data.model.DriveFile
 import io.aravind9643.teledrive.data.phone.OfflineKeeper
 import io.aravind9643.teledrive.data.protocol.Formatters
 import io.aravind9643.teledrive.ui.DriveActions
-import io.aravind9643.teledrive.ui.components.DetailScaffold
-import io.aravind9643.teledrive.ui.components.InlineEmpty
 import io.aravind9643.teledrive.ui.components.FileLead
 import io.aravind9643.teledrive.ui.components.FolderBadge
 import io.aravind9643.teledrive.ui.components.Group
@@ -47,29 +49,27 @@ fun OfflineScreen(drive: DriveSnapshot, held: Set<String>, onWifi: Boolean, acti
     val folders = drive.visibleFolders.filter { it.id in held }
     val everything = OfflineKeeper.EVERYTHING in held
     fun count(number: Int) = if (number == 1) "1 file" else "$number files"
-    fun size(files: List<DriveFile>) = Formatters.formatBytes(files.sumOf { it.sizeBytes })
-    DetailScaffold("Offline copies", onBack, subtitle = if (files.isEmpty()) null else "${count(files.size)}, ${size(files)}") { padding ->
+    fun size(files: List<DriveFile>) = formatFileSize(files.sumOf { it.sizeBytes })
+    CorePage("Offline copies", onBack, subtitle = if (files.isEmpty()) null else "${count(files.size)}, ${size(files)}") { padding ->
         ScrollColumn(padding) {
             Group(Modifier.padding(top = 8.dp)) {
                 SwitchRow(Icons.Rounded.Wifi, "Only over Wi-Fi", onWifi, 0, 2, subtitle = "Offline copies wait for it, new files in kept folders too", onChange = onWifiChange)
                 SwitchRow(Icons.Rounded.DownloadForOffline, "Keep the whole drive", everything, 1, 2, subtitle = "${count(drive.visibleFiles.size)}, ${size(drive.visibleFiles)}. New ones follow by themselves", onChange = actions::keepEverything)
             }
             if (folders.isNotEmpty()) {
-                SectionLabel("Folders")
-                Group {
+                SettingsGroup("Folders") {
                     folders.forEachIndexed { index, folder ->
                         val inside = drive.branch(folder.id).flatMap { drive.filesIn(it) }
-                        InfoRow(folder.name, index, folders.size, subtitle = "${inside.count { it.isOffline }} of ${count(inside.size)} here, ${size(inside)}", lead = { FolderBadge() }, trailing = { IconButton({ actions.setHeldOffline(folder, false) }) { Icon(Icons.Rounded.RemoveCircleOutline, "Stop keeping ${folder.name}") } })
+                        InfoRow(folder.name, index, folders.size, subtitle = "${inside.count { it.isOffline }} of ${count(inside.size)} here, ${size(inside)}", leading = { FolderBadge() }, trailing = { IconButton({ actions.setHeldOffline(folder, false) }) { Icon(Icons.Rounded.RemoveCircleOutline, "Stop keeping ${folder.name}") } })
                     }
                 }
             }
-            if (files.isEmpty() && folders.isEmpty()) InlineEmpty(Icons.Rounded.DownloadForOffline, "Nothing kept offline", "Open the menu of any file or folder and choose Keep offline.")
+            if (files.isEmpty() && folders.isEmpty()) EmptyState(Icons.Rounded.DownloadForOffline, "Nothing kept offline", "Open the menu of any file or folder and choose Keep offline.", fill = false)
             else {
-                SectionLabel("Files")
-                Group {
+                SettingsGroup("Files") {
                     val shown = files.take(50)
                     shown.forEachIndexed { index, file ->
-                        InfoRow(file.name, index, shown.size, subtitle = Formatters.formatBytes(file.sizeBytes), lead = { FileLead(file) }, trailing = { IconButton({ actions.removeOffline(listOf(file)) }) { Icon(Icons.Rounded.RemoveCircleOutline, "Remove the offline copy of ${file.name}") } })
+                        InfoRow(file.name, index, shown.size, subtitle = formatFileSize(file.sizeBytes), leading = { FileLead(file) }, trailing = { IconButton({ actions.removeOffline(listOf(file)) }) { Icon(Icons.Rounded.RemoveCircleOutline, "Remove the offline copy of ${file.name}") } })
                     }
                 }
                 Column(Modifier.padding(vertical = 16.dp)) {

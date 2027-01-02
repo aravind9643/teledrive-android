@@ -1,5 +1,6 @@
 package io.aravind9643.teledrive.ui.components
 
+import io.aravind9643.core.format.formatFileSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -46,7 +47,7 @@ fun QuestionDialog(question: Question) = when (question) {
     is Question.MobileData -> AlertDialog(
         onDismissRequest = { question.answer(null) },
         icon = { Icon(Icons.Rounded.SignalCellularAlt, null) },
-        title = { Text("Use ${Formatters.formatBytes(question.bytes)} of mobile data?") },
+        title = { Text("Use ${formatFileSize(question.bytes)} of mobile data?") },
         text = { Text("You're not on Wi-Fi. TeleDrive can start by itself when you are.") },
         confirmButton = {
             Column(Modifier.fillMaxWidth()) {

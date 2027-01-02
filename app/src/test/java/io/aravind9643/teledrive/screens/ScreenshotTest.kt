@@ -447,7 +447,7 @@ class ScreenshotTest {
     private val newRelease = AvailableUpdate("2.2.0", "New\n• Faster uploads on Wi-Fi\n• Albums can be sorted\n\nFixed\n• Videos keep their place", "", 41_800_000, null)
     private val updater by lazy { AppUpdater(androidx.test.core.app.ApplicationProvider.getApplicationContext(), "aravind9643/teledrive-android", "TeleDrive", "1.0.0") }
 
-    @Test fun settings() = shot("settings") { SettingsScreen(user, drive, DriveStatus(), prefs.copy(appLockEnabled = true), 0, SettingsActions()) }
+    @Test fun settings() = shot("settings") { SettingsScreen(user, drive, DriveStatus(), prefs, 0, SettingsActions(), lockOn = true) }
     @Test fun settings_channel_link() {
         var opened = 0
         compose.setContent { CoreTheme(ThemeSettings(mode = ThemeMode.LIGHT)) { androidx.compose.material3.Surface { SettingsPageScreen(SettingsPage.DRIVE, DriveStatus(), prefs, SettingsActions(channel = { opened++ })) } } }
@@ -464,7 +464,7 @@ class ScreenshotTest {
         org.junit.Assert.assertEquals(SettingsPage.entries.toList(), asked)
     }
     @Test fun settings_look() = shot("settings_look") { SettingsPageScreen(SettingsPage.LOOK, DriveStatus(), prefs, SettingsActions()) }
-    @Test fun settings_privacy() = shot("settings_privacy") { SettingsPageScreen(SettingsPage.PRIVACY, DriveStatus(), prefs.copy(appLockEnabled = true), SettingsActions()) }
+    @Test fun settings_privacy() = shot("settings_privacy") { SettingsPageScreen(SettingsPage.PRIVACY, DriveStatus(), prefs, SettingsActions()) }
     @Test fun settings_about_dark() = shot("settings_about_dark", dark = true) { SettingsPageScreen(SettingsPage.ABOUT, DriveStatus(), prefs, SettingsActions()) }
     @Test fun album() = shot("album") { io.aravind9643.teledrive.ui.timeline.AlbumScreen(drive.albums[0], drive, DriveActions.None, {}, { _, _ -> }, {}) }
     @Test fun settings_dark() = shot("settings_dark", dark = true) { SettingsScreen(user, drive, DriveStatus(), prefs, 0, SettingsActions(), UpdateState.UpToDate) }

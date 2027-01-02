@@ -1,5 +1,8 @@
 package io.aravind9643.teledrive.ui.more
 
+import io.aravind9643.core.ui.components.CorePage
+import io.aravind9643.core.ui.components.SettingsGroup
+import io.aravind9643.core.format.formatFileSize
 import io.aravind9643.core.ui.components.ActionRow
 import io.aravind9643.core.ui.components.SectionLabel
 import io.aravind9643.teledrive.ui.components.grow
@@ -29,7 +32,6 @@ import io.aravind9643.teledrive.data.phone.PhoneUsage
 import io.aravind9643.teledrive.data.protocol.Formatters
 import io.aravind9643.teledrive.ui.DriveActions
 import io.aravind9643.teledrive.ui.Load
-import io.aravind9643.teledrive.ui.components.DetailScaffold
 import io.aravind9643.teledrive.ui.components.FileLead
 import io.aravind9643.teledrive.ui.components.FolderBadge
 import io.aravind9643.teledrive.ui.components.Group
@@ -47,7 +49,7 @@ fun duplicates(files: List<DriveFile>): List<List<DriveFile>> = files.filter { i
 fun SpaceScreen(
     drive: DriveSnapshot, usage: Load<PhoneUsage>, actions: DriveActions, onBack: () -> Unit, onClear: () -> Unit,
     onFolder: (DriveFolder) -> Unit, show: (Overlay) -> Unit, onClearPreviews: () -> Unit = {}, onOffline: () -> Unit = {},
-) = DetailScaffold("Storage", onBack) { padding ->
+) = CorePage("Storage", onBack) { padding ->
     val biggest = remember(drive) { drive.visibleFiles.sortedByDescending { it.sizeBytes }.take(8) }
     val copies = remember(drive) { duplicates(drive.visibleFiles) }
     val folders = remember(drive) {
@@ -67,11 +69,11 @@ fun SpaceScreen(
                 val it = usage.value
                 Surface(Modifier.fillMaxWidth(), MaterialTheme.shapes.extraLarge, MaterialTheme.colorScheme.secondaryContainer) {
                     Column(Modifier.padding(20.dp), Arrangement.spacedBy(12.dp)) {
-                        Text(Formatters.formatBytes(it.total), style = MaterialTheme.typography.displaySmallEmphasized)
+                        Text(formatFileSize(it.total), style = MaterialTheme.typography.displaySmallEmphasized)
                         listOf(
                             "Files you opened" to it.opened, "Kept offline" to it.offline, "Previews" to it.pictures,
                             "Your drive's index" to it.index, "Telegram's own data" to it.telegram,
-                        ).forEach { (label, bytes) -> Text("$label: ${Formatters.formatBytes(bytes)}", style = MaterialTheme.typography.bodyLarge) }
+                        ).forEach { (label, bytes) -> Text("$label: ${formatFileSize(bytes)}", style = MaterialTheme.typography.bodyLarge) }
                         Button(onClear, enabled = it.opened > 0) { Text("Clear opened files") }
                         androidx.compose.foundation.layout.FlowRow {
                             TextButton(onClearPreviews) { Text("Clear previews") }
@@ -90,20 +92,19 @@ fun SpaceScreen(
                 val shown = copies.take(20)
                 shown.forEachIndexed { index, group ->
                     val places = group.joinToString { f -> drive.folder(f.folderId)?.name ?: "My drive" }
-                    ActionRow(Icons.Rounded.FileCopy, group.first().name, index, shown.size, subtitle = "${group.size} times ${Formatters.formatBytes(group.first().sizeBytes)}, in $places") { show(Overlay.FileMenu(group.last())) }
+                    ActionRow(Icons.Rounded.FileCopy, group.first().name, index, shown.size, subtitle = "${group.size} times ${formatFileSize(group.first().sizeBytes)}, in $places") { show(Overlay.FileMenu(group.last())) }
                 }
             }
         }
         if (biggest.isNotEmpty()) {
-            SectionLabel("Biggest files")
-            Group { biggest.forEachIndexed { index, file -> ActionRow(null, file.name, index, biggest.size, subtitle = Formatters.formatBytes(file.sizeBytes), leading = { FileLead(file) }) { show(Overlay.FileMenu(file)) } } }
+            SettingsGroup("Biggest files") { biggest.forEachIndexed { index, file -> ActionRow(null, file.name, index, biggest.size, subtitle = formatFileSize(file.sizeBytes), leading = { FileLead(file) }) { show(Overlay.FileMenu(file)) } } }
         }
         if (folders.isNotEmpty()) {
             SectionLabel("Folders")
             val most = folders.first().second.toFloat()
             Group {
                 folders.forEachIndexed { index, (folder, bytes) ->
-                    ActionRow(null, folder.name, index, folders.size, subtitle = Formatters.formatBytes(bytes), leading = { FolderBadge() }, trailing = { LinearProgressIndicator(grow(bytes / most), Modifier.size(72.dp, 8.dp)) }) { onFolder(folder) }
+                    ActionRow(null, folder.name, index, folders.size, subtitle = formatFileSize(bytes), leading = { FolderBadge() }, trailing = { LinearProgressIndicator(grow(bytes / most), Modifier.size(72.dp, 8.dp)) }) { onFolder(folder) }
                 }
             }
         }
