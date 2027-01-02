@@ -6,7 +6,7 @@ on:
 permissions: { contents: write }
 jobs:
   release:
-    uses: aravind9643/android-core/.github/workflows/android-release.yml@v1.0.0
+    uses: aravind9643/android-core/.github/workflows/android-release.yml@v1.1.0
     with: { app-name: TeleDrive, app-title: "TeleDrive", release-tag: "${{ inputs.release_tag }}" }
     secrets:
       keystore-base64: ${{ secrets.KEYSTORE_BASE64 }}
