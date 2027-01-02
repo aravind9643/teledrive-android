@@ -36,6 +36,12 @@ android {
         debug {
             versionNameSuffix = "-debug"
         }
+        release {
+            // TDLib is reached through JNI and reflection, and TeleDrive has never shipped shrunk. Turn R8 on only
+            // after the shrunk build has been tried on a phone (sign-in, upload, download, backup).
+            isMinifyEnabled = false
+            isShrinkResources = false
+        }
     }
 
     testOptions {
