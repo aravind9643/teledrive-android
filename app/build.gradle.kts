@@ -9,7 +9,7 @@ plugins {
 
 coreApp {
     fileName = "TeleDrive"
-    keyAlias = "teledrive"
+    keyAlias = "release"
 }
 
 val localProps = Properties().apply {
