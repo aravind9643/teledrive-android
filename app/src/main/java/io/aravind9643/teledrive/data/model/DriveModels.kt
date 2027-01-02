@@ -1,6 +1,6 @@
 package io.aravind9643.teledrive.data.model
 
-import io.aravind9643.teledrive.data.protocol.CaptionProtocol
+import io.aravind9643.teledrive.data.remote.protocol.CaptionProtocol
 import java.util.UUID
 
 enum class FileKind {

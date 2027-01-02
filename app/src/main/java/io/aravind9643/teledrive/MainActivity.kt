@@ -1,6 +1,21 @@
 package io.aravind9643.teledrive
 
+import io.aravind9643.teledrive.app.DriveRoot
+import io.aravind9643.teledrive.app.DriveViewModel
+import io.aravind9643.teledrive.app.MoreViewModel
+import io.aravind9643.teledrive.app.Request
+import io.aravind9643.teledrive.data.model.DriveFile
+import io.aravind9643.teledrive.data.remote.telegram.AuthStep
+import io.aravind9643.teledrive.data.remote.telegram.TelegramDataSource
+import io.aravind9643.teledrive.data.repository.network.ProxySpec
+import io.aravind9643.teledrive.feature.auth.AuthActions
+import io.aravind9643.teledrive.feature.auth.AuthScreen
+import io.aravind9643.teledrive.feature.connection.ProxyOffer
+import io.aravind9643.teledrive.feature.connection.ProxyPage
 import io.aravind9643.teledrive.feature.intro.IntroScreen
+import io.aravind9643.teledrive.feature.viewer.ViewerSource
+import io.aravind9643.teledrive.service.ShareTargets
+import io.aravind9643.teledrive.ui.theme.LocalThemeSettings
 import io.aravind9643.core.lock.AppLock
 import io.aravind9643.core.lock.LockScreen
 import io.aravind9643.core.ui.theme.CoreTheme
@@ -8,13 +23,8 @@ import io.aravind9643.core.ui.theme.isDark
 import io.aravind9643.core.update.UpdateDialog
 import io.aravind9643.core.update.UpdateState
 import androidx.compose.runtime.CompositionLocalProvider
-import io.aravind9643.teledrive.ui.theme.LocalThemeSettings
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.compose.runtime.Composable
-import io.aravind9643.teledrive.data.share.ShareTargets
-import io.aravind9643.teledrive.data.network.ProxySpec
-import io.aravind9643.teledrive.ui.more.ProxyOffer
-import io.aravind9643.teledrive.ui.ProxyPage
 import androidx.activity.compose.BackHandler
 import kotlinx.coroutines.launch
 import android.content.Intent
@@ -40,16 +50,6 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import io.aravind9643.teledrive.data.model.DriveFile
-import io.aravind9643.teledrive.data.telegram.AuthStep
-import io.aravind9643.teledrive.data.transfer.TelegramDataSource
-import io.aravind9643.teledrive.ui.DriveRoot
-import io.aravind9643.teledrive.ui.DriveViewModel
-import io.aravind9643.teledrive.ui.MoreViewModel
-import io.aravind9643.teledrive.ui.Request
-import io.aravind9643.teledrive.ui.auth.AuthActions
-import io.aravind9643.teledrive.ui.auth.AuthScreen
-import io.aravind9643.teledrive.ui.viewer.ViewerSource
 import java.io.File
 
 class MainActivity : FragmentActivity() {
@@ -61,7 +61,7 @@ class MainActivity : FragmentActivity() {
     /** Offers a new version over whatever is on screen, signed in or not. */
     @Composable
     private fun Updates() {
-        val graph = (application as TeleDriveApp).graph
+        val graph = (application as TeleDriveApplication).graph
         val state by graph.updater.state.collectAsStateWithLifecycle()
         var version by remember { mutableStateOf<String?>(null) }
         LifecycleStartEffect(Unit) { graph.scope.launch { graph.checkForUpdate() }; onStopOrDispose {} }
@@ -78,7 +78,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         splash.setKeepOnScreenCondition { drive.preferences.value == null }
-        val graph = (application as TeleDriveApp).graph
+        val graph = (application as TeleDriveApplication).graph
         graph.telegram.start()
         if (savedInstanceState == null) handle(intent)
 
@@ -132,12 +132,12 @@ class MainActivity : FragmentActivity() {
 
     override fun onStart() {
         super.onStart()
-        (application as TeleDriveApp).graph.lock.onStart()
+        (application as TeleDriveApplication).graph.lock.onStart()
     }
 
     override fun onStop() {
         if (!isChangingConfigurations) {
-            (application as TeleDriveApp).graph.lock.onStop()
+            (application as TeleDriveApplication).graph.lock.onStop()
             drive.onLeave()
         }
         super.onStop()
@@ -174,7 +174,7 @@ class MainActivity : FragmentActivity() {
 
 @androidx.annotation.OptIn(UnstableApi::class)
 private class PhoneViewerSource(private val activity: MainActivity) : ViewerSource {
-    private val graph = (activity.application as TeleDriveApp).graph
+    private val graph = (activity.application as TeleDriveApplication).graph
 
     override suspend fun fetch(file: DriveFile, onProgress: (Long) -> Unit) = graph.fetcher.fetch(file, onProgress)
 

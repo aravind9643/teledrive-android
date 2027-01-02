@@ -1,5 +1,6 @@
 package io.aravind9643.teledrive.ui.theme
 
+import io.aravind9643.teledrive.data.model.FileKind
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Article
 import androidx.compose.material.icons.rounded.Android
@@ -16,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.graphics.shapes.RoundedPolygon
-import io.aravind9643.teledrive.data.model.FileKind
 
 /**
  * How a kind of file looks everywhere: a shape, a glyph and a colour. The outline alone tells

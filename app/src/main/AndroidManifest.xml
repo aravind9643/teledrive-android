@@ -17,7 +17,7 @@
         android:maxSdkVersion="32" />
 
     <application
-        android:name=".TeleDriveApp"
+        android:name=".TeleDriveApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -84,7 +84,7 @@
         </provider>
 
         <provider
-            android:name=".data.share.DriveDocumentsProvider"
+            android:name=".service.DriveDocumentsProvider"
             android:authorities="${applicationId}.documents"
             android:exported="true"
             android:grantUriPermissions="true"
@@ -95,8 +95,20 @@
         </provider>
 
         <receiver
-            android:name=".data.transfer.PauseReceiver"
+            android:name=".service.PauseReceiver"
             android:exported="false" />
+
+        <!-- WorkManager starts from TeleDriveApplication, so jobs from before the move find their workers. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
 
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"

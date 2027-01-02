@@ -1,13 +1,13 @@
 package io.aravind9643.teledrive.logic
 
-import io.aravind9643.teledrive.ui.viewer.skipFor
 import io.aravind9643.teledrive.data.model.DriveFile
 import io.aravind9643.teledrive.data.model.TransferItem
 import io.aravind9643.teledrive.data.model.TransferStatus
 import io.aravind9643.teledrive.data.model.TransferType
-import io.aravind9643.teledrive.ui.activity.moving
-import io.aravind9643.teledrive.ui.timeline.mediaGroups
-import io.aravind9643.teledrive.ui.timeline.onThisDay
+import io.aravind9643.teledrive.feature.activity.moving
+import io.aravind9643.teledrive.feature.timeline.mediaGroups
+import io.aravind9643.teledrive.feature.timeline.onThisDay
+import io.aravind9643.teledrive.feature.viewer.skipFor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

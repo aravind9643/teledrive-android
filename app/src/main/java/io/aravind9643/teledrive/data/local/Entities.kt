@@ -1,17 +1,17 @@
 package io.aravind9643.teledrive.data.local
 
-import io.aravind9643.teledrive.data.model.TransferOptions
-import androidx.room.ColumnInfo
-import androidx.room.Entity
-import androidx.room.Index
-import androidx.room.PrimaryKey
 import io.aravind9643.teledrive.data.model.DriveAlbum
 import io.aravind9643.teledrive.data.model.DriveFile
 import io.aravind9643.teledrive.data.model.DriveFilePart
 import io.aravind9643.teledrive.data.model.DriveFolder
 import io.aravind9643.teledrive.data.model.TransferItem
+import io.aravind9643.teledrive.data.model.TransferOptions
 import io.aravind9643.teledrive.data.model.TransferStatus
 import io.aravind9643.teledrive.data.model.TransferType
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
 import kotlinx.serialization.json.Json
 
 internal val roomJson = Json { ignoreUnknownKeys = true }
@@ -347,7 +347,7 @@ data class WatchedFolderEntity(
     val name: String,
     /** Where its files go. Null means Backup, sorted by type. */
     val folderId: String?,
-    /** A [io.aravind9643.teledrive.data.phone.WatchFilter] name. */
+    /** A [io.aravind9643.teledrive.data.local.phone.WatchFilter] name. */
     val filter: String,
     val checkedAt: Long = 0L,
     /** What the last check left behind, in words. */

@@ -2,5 +2,5 @@
 -dontwarn org.drinkless.tdlib.**
 -keep class io.github.tdlibandroid.** { *; }
 -keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
--keep class io.aravind9643.teledrive.data.protocol.** { *; }
+-keep class io.aravind9643.teledrive.data.remote.protocol.** { *; }
 -keep class kotlinx.serialization.** { *; }

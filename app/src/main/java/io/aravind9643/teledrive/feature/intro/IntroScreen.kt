@@ -1,5 +1,9 @@
 package io.aravind9643.teledrive.feature.intro
 
+import io.aravind9643.teledrive.data.model.FileKind
+import io.aravind9643.teledrive.ui.components.FolderBadge
+import io.aravind9643.teledrive.ui.components.KindBadge
+import io.aravind9643.teledrive.ui.theme.style
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -39,10 +43,6 @@ import io.aravind9643.core.ui.intro.Intro
 import io.aravind9643.core.ui.intro.IntroPage
 import io.aravind9643.core.ui.intro.IntroStore
 import io.aravind9643.core.ui.notify.canPostNotifications
-import io.aravind9643.teledrive.data.model.FileKind
-import io.aravind9643.teledrive.ui.components.FolderBadge
-import io.aravind9643.teledrive.ui.components.KindBadge
-import io.aravind9643.teledrive.ui.theme.style
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

@@ -1,27 +1,27 @@
 package io.aravind9643.teledrive.logic
 
-import android.content.Context
-import android.net.Uri
-import androidx.room.Room
-import androidx.test.core.app.ApplicationProvider
-import io.aravind9643.teledrive.data.drive.DriveAnchor
-import io.aravind9643.teledrive.data.drive.DriveLocator
-import io.aravind9643.teledrive.data.drive.DriveRepository
-import io.aravind9643.teledrive.data.drive.Outbox
-import io.aravind9643.teledrive.data.drive.SyncEngine
 import io.aravind9643.teledrive.data.local.DriveDatabase
 import io.aravind9643.teledrive.data.model.DriveFile
 import io.aravind9643.teledrive.data.model.DriveFolder
 import io.aravind9643.teledrive.data.model.EditAction
 import io.aravind9643.teledrive.data.model.TransferStatus
-import io.aravind9643.teledrive.data.protocol.CaptionProtocol
-import io.aravind9643.teledrive.data.telegram.MessageCodec
-import io.aravind9643.teledrive.data.telegram.MessageSender
-import io.aravind9643.teledrive.data.telegram.TelegramException
-import io.aravind9643.teledrive.data.transfer.FileFetcher
-import io.aravind9643.teledrive.data.transfer.TransferQueue
-import io.aravind9643.teledrive.data.transfer.UploadRequest
-import io.aravind9643.teledrive.data.transfer.UploadSource
+import io.aravind9643.teledrive.data.remote.protocol.CaptionProtocol
+import io.aravind9643.teledrive.data.remote.telegram.MessageCodec
+import io.aravind9643.teledrive.data.remote.telegram.MessageSender
+import io.aravind9643.teledrive.data.remote.telegram.TelegramException
+import io.aravind9643.teledrive.data.repository.drive.DriveAnchor
+import io.aravind9643.teledrive.data.repository.drive.DriveLocator
+import io.aravind9643.teledrive.data.repository.drive.DriveRepository
+import io.aravind9643.teledrive.data.repository.drive.Outbox
+import io.aravind9643.teledrive.data.repository.drive.SyncEngine
+import io.aravind9643.teledrive.data.repository.transfer.FileFetcher
+import io.aravind9643.teledrive.data.repository.transfer.TransferQueue
+import io.aravind9643.teledrive.data.repository.transfer.UploadRequest
+import io.aravind9643.teledrive.data.repository.transfer.UploadSource
+import android.content.Context
+import android.net.Uri
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -244,7 +244,7 @@ class DriveLogicTest {
         assertEquals("new 😀.txt", dao.file("f")!!.name)
         outbox.flush(FakeChannel.CHAT)
         assertFalse(dao.file("f")!!.pendingEdit)
-        val remote = MessageCodec.decode(channel.messages.getValue(sent.id)) as io.aravind9643.teledrive.data.telegram.DriveRecord.File
+        val remote = MessageCodec.decode(channel.messages.getValue(sent.id)) as io.aravind9643.teledrive.data.remote.telegram.DriveRecord.File
         assertEquals("new 😀.txt", remote.file.name)
         assertEquals(mapOf("future" to "kept"), remote.file.extra)
     }

@@ -1,10 +1,10 @@
 package io.aravind9643.teledrive.logic
 
-import io.aravind9643.teledrive.data.local.CheckpointStore
-import io.aravind9643.teledrive.data.local.DriveCheckpoint
-import io.aravind9643.teledrive.data.telegram.ConnectionStatus
-import io.aravind9643.teledrive.data.telegram.TelegramException
-import io.aravind9643.teledrive.data.telegram.TelegramGateway
+import io.aravind9643.teledrive.data.prefs.CheckpointStore
+import io.aravind9643.teledrive.data.prefs.DriveCheckpoint
+import io.aravind9643.teledrive.data.remote.telegram.ConnectionStatus
+import io.aravind9643.teledrive.data.remote.telegram.TelegramException
+import io.aravind9643.teledrive.data.remote.telegram.TelegramGateway
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.drinkless.tdlib.TdApi

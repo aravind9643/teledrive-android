@@ -1,10 +1,10 @@
 package io.aravind9643.teledrive.logic
 
+import io.aravind9643.teledrive.feature.editor.cropTo
+import io.aravind9643.teledrive.feature.editor.dragCrop
+import io.aravind9643.teledrive.feature.search.SearchTime
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import io.aravind9643.teledrive.ui.library.SearchTime
-import io.aravind9643.teledrive.ui.viewer.cropTo
-import io.aravind9643.teledrive.ui.viewer.dragCrop
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

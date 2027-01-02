@@ -1,5 +1,14 @@
 package io.aravind9643.teledrive.ui.components
 
+import io.aravind9643.teledrive.data.model.DriveAlbum
+import io.aravind9643.teledrive.data.model.DriveFile
+import io.aravind9643.teledrive.data.model.DriveFolder
+import io.aravind9643.teledrive.data.model.FileKind
+import io.aravind9643.teledrive.data.repository.drive.DriveRepository
+import io.aravind9643.teledrive.data.repository.drive.DriveSnapshot
+import io.aravind9643.teledrive.ui.DriveActions
+import io.aravind9643.teledrive.ui.theme.style
+import io.aravind9643.teledrive.util.Formatters
 import io.aravind9643.core.ui.components.ConfirmDialog
 import io.aravind9643.core.ui.components.InfoRow
 import io.aravind9643.core.format.formatFileSize
@@ -35,8 +44,6 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.automirrored.rounded.Send
-import io.aravind9643.teledrive.data.model.FileKind
-import io.aravind9643.teledrive.data.model.DriveAlbum
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -95,13 +102,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.aravind9643.teledrive.data.drive.DriveRepository
-import io.aravind9643.teledrive.data.drive.DriveSnapshot
-import io.aravind9643.teledrive.data.model.DriveFile
-import io.aravind9643.teledrive.data.model.DriveFolder
-import io.aravind9643.teledrive.data.protocol.Formatters
-import io.aravind9643.teledrive.ui.DriveActions
-import io.aravind9643.teledrive.ui.theme.style
 import kotlinx.coroutines.launch
 
 /** What is open on top of the screen. There is one at a time, held at the root. */

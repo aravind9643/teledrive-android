@@ -1,5 +1,9 @@
 package io.aravind9643.teledrive.ui.components
 
+import io.aravind9643.teledrive.data.model.DriveFile
+import io.aravind9643.teledrive.data.model.FileKind
+import io.aravind9643.teledrive.ui.theme.FolderStyle
+import io.aravind9643.teledrive.ui.theme.style
 import io.aravind9643.core.ui.components.InfoRow
 import io.aravind9643.core.ui.motion.arrive
 import io.aravind9643.core.ui.components.ActionRow
@@ -59,10 +63,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
 import coil3.compose.AsyncImage
-import io.aravind9643.teledrive.data.model.DriveFile
-import io.aravind9643.teledrive.data.model.FileKind
-import io.aravind9643.teledrive.ui.theme.FolderStyle
-import io.aravind9643.teledrive.ui.theme.style
 
 /** Looks up a file's preview picture. Screens stay free of the data layer this way. */
 val LocalThumbnails = staticCompositionLocalOf<suspend (DriveFile) -> String?> { { null } }

@@ -1,13 +1,13 @@
 package io.aravind9643.teledrive.ui
 
-import io.aravind9643.teledrive.data.chat.TelegramChat
-import android.net.Uri
 import io.aravind9643.teledrive.data.model.DriveAlbum
 import io.aravind9643.teledrive.data.model.DriveFile
 import io.aravind9643.teledrive.data.model.DriveFolder
 import io.aravind9643.teledrive.data.model.SortDirection
 import io.aravind9643.teledrive.data.model.SortField
 import io.aravind9643.teledrive.data.model.ViewMode
+import io.aravind9643.teledrive.data.repository.TelegramChat
+import android.net.Uri
 
 /** What screens can ask for. Screens draw state and call this, and never touch the data layer. */
 interface DriveActions {

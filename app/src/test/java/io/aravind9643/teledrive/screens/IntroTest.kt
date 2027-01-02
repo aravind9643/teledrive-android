@@ -1,5 +1,7 @@
 package io.aravind9643.teledrive.screens
 
+import io.aravind9643.teledrive.feature.intro.IntroScreen
+import io.aravind9643.teledrive.feature.intro.Tour
 import android.content.Context
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -12,8 +14,6 @@ import io.aravind9643.core.ui.intro.IntroStore
 import io.aravind9643.core.ui.theme.CoreTheme
 import io.aravind9643.core.ui.theme.ThemeMode
 import io.aravind9643.core.ui.theme.ThemeSettings
-import io.aravind9643.teledrive.feature.intro.IntroScreen
-import io.aravind9643.teledrive.feature.intro.Tour
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

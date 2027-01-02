@@ -1,62 +1,62 @@
 package io.aravind9643.teledrive.logic
 
-import io.aravind9643.teledrive.data.transfer.SourceInfo
-import io.aravind9643.teledrive.data.phone.WatchOptions
-import io.aravind9643.teledrive.data.phone.WatchedFolders
-import io.aravind9643.teledrive.data.phone.TreeFile
-import io.aravind9643.teledrive.data.phone.TreeReader
-import io.aravind9643.teledrive.data.backup.BackupShelf
-import io.aravind9643.teledrive.data.telegram.MessageCodec
-import io.aravind9643.teledrive.data.telegram.DriveRecord
-import io.aravind9643.teledrive.data.backup.BackupFolders
-import kotlinx.coroutines.launch
-import io.aravind9643.teledrive.ui.telegramLink
-import io.aravind9643.teledrive.data.model.*
-import io.aravind9643.teledrive.data.phone.OfflineKeeper
-import io.aravind9643.teledrive.data.phone.PhoneShelf
-import io.aravind9643.teledrive.data.phone.Shelf
-import io.aravind9643.teledrive.data.drive.ChannelPhoto
-import android.content.Context
-import android.net.Uri
-import androidx.room.Room
-import androidx.test.core.app.ApplicationProvider
-import io.aravind9643.teledrive.data.backup.TakeoutCatalog
-import io.aravind9643.teledrive.data.backup.TakeoutImporter
-import io.aravind9643.teledrive.data.chat.TelegramChats
-import io.aravind9643.teledrive.data.drive.DriveAnchor
-import io.aravind9643.teledrive.data.drive.DriveRepository
-import io.aravind9643.teledrive.data.drive.DriveSnapshot
-import io.aravind9643.teledrive.data.drive.ForwardFiler
-import io.aravind9643.teledrive.data.drive.Outbox
-import io.aravind9643.teledrive.data.drive.SyncEngine
+import io.aravind9643.teledrive.app.telegramLink
 import io.aravind9643.teledrive.data.local.DriveDatabase
-import io.aravind9643.teledrive.data.local.PreferencesManager
+import io.aravind9643.teledrive.data.local.phone.OfflineKeeper
+import io.aravind9643.teledrive.data.local.phone.PhoneShelf
+import io.aravind9643.teledrive.data.local.phone.StorageCare
+import io.aravind9643.teledrive.data.local.phone.TreeFile
+import io.aravind9643.teledrive.data.local.phone.TreeReader
+import io.aravind9643.teledrive.data.local.phone.WatchOptions
+import io.aravind9643.teledrive.data.local.phone.WatchedFolders
+import io.aravind9643.teledrive.data.local.phone.isSideFolder
+import io.aravind9643.teledrive.data.model.*
 import io.aravind9643.teledrive.data.model.DriveFile
 import io.aravind9643.teledrive.data.model.DriveFolder
 import io.aravind9643.teledrive.data.model.TransferItem
 import io.aravind9643.teledrive.data.model.TransferOptions
 import io.aravind9643.teledrive.data.model.TransferStatus
 import io.aravind9643.teledrive.data.model.TransferType
-import io.aravind9643.teledrive.data.network.DataRules
-import io.aravind9643.teledrive.data.network.MobileBackup
-import io.aravind9643.teledrive.data.network.ProxySpec
-import io.aravind9643.teledrive.data.phone.StorageCare
-import io.aravind9643.teledrive.data.phone.isSideFolder
-import io.aravind9643.teledrive.data.protocol.Formatters
-import io.aravind9643.teledrive.data.search.ContentIndexer
-import io.aravind9643.teledrive.data.telegram.MessageSender
-import io.aravind9643.teledrive.data.telegram.TelegramException
-import io.aravind9643.teledrive.data.transfer.Asker
-import io.aravind9643.teledrive.data.transfer.DataChoice
-import io.aravind9643.teledrive.data.transfer.FileFetcher
-import io.aravind9643.teledrive.data.transfer.NameChoice
-import io.aravind9643.teledrive.data.transfer.NameClash
-import io.aravind9643.teledrive.data.transfer.TransferQueue
-import io.aravind9643.teledrive.data.transfer.UploadDesk
-import io.aravind9643.teledrive.data.transfer.UploadRequest
-import io.aravind9643.teledrive.data.transfer.UploadSource
-import io.aravind9643.teledrive.ui.library.search
-import io.aravind9643.teledrive.ui.more.duplicates
+import io.aravind9643.teledrive.data.local.phone.Shelf
+import io.aravind9643.teledrive.data.prefs.PreferencesManager
+import io.aravind9643.teledrive.data.remote.telegram.DriveRecord
+import io.aravind9643.teledrive.data.remote.telegram.MessageCodec
+import io.aravind9643.teledrive.data.remote.telegram.MessageSender
+import io.aravind9643.teledrive.data.remote.telegram.TelegramException
+import io.aravind9643.teledrive.data.repository.ContentIndexer
+import io.aravind9643.teledrive.data.repository.TelegramChats
+import io.aravind9643.teledrive.data.repository.backup.BackupFolders
+import io.aravind9643.teledrive.data.repository.backup.BackupShelf
+import io.aravind9643.teledrive.data.repository.backup.TakeoutCatalog
+import io.aravind9643.teledrive.data.repository.backup.TakeoutImporter
+import io.aravind9643.teledrive.data.repository.drive.ChannelPhoto
+import io.aravind9643.teledrive.data.repository.drive.DriveAnchor
+import io.aravind9643.teledrive.data.repository.drive.DriveRepository
+import io.aravind9643.teledrive.data.repository.drive.DriveSnapshot
+import io.aravind9643.teledrive.data.repository.drive.ForwardFiler
+import io.aravind9643.teledrive.data.repository.drive.Outbox
+import io.aravind9643.teledrive.data.repository.drive.SyncEngine
+import io.aravind9643.teledrive.data.repository.network.DataRules
+import io.aravind9643.teledrive.data.repository.network.MobileBackup
+import io.aravind9643.teledrive.data.repository.network.ProxySpec
+import io.aravind9643.teledrive.data.repository.transfer.Asker
+import io.aravind9643.teledrive.data.repository.transfer.DataChoice
+import io.aravind9643.teledrive.data.repository.transfer.FileFetcher
+import io.aravind9643.teledrive.data.repository.transfer.NameChoice
+import io.aravind9643.teledrive.data.repository.transfer.NameClash
+import io.aravind9643.teledrive.data.repository.transfer.SourceInfo
+import io.aravind9643.teledrive.data.repository.transfer.TransferQueue
+import io.aravind9643.teledrive.data.repository.transfer.UploadDesk
+import io.aravind9643.teledrive.data.repository.transfer.UploadRequest
+import io.aravind9643.teledrive.data.repository.transfer.UploadSource
+import io.aravind9643.teledrive.feature.search.search
+import io.aravind9643.teledrive.feature.space.duplicates
+import io.aravind9643.teledrive.util.Formatters
+import kotlinx.coroutines.launch
+import android.content.Context
+import android.net.Uri
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -187,7 +187,7 @@ class FeatureTest {
 
     @Test fun `large uploads on mobile data wait until someone decides`() = test {
         metered.value = true
-        val big = UploadRequest(Uri.parse("file:///big"), info = io.aravind9643.teledrive.data.transfer.SourceInfo("big.bin", DataRules.ASK, "x/y"))
+        val big = UploadRequest(Uri.parse("file:///big"), info = io.aravind9643.teledrive.data.repository.transfer.SourceInfo("big.bin", DataRules.ASK, "x/y"))
         assertNull(desk.submit(listOf(big), Answers(data = DataChoice.CANCEL)))
         assertTrue(queue.transfers.first().isEmpty())
         desk.submit(listOf(big), Answers(data = DataChoice.WAIT_FOR_WIFI))
@@ -376,7 +376,7 @@ class FeatureTest {
         desk.submit(listOf(request(file(5, "a.txt"))), Answers())
         settled()
         val stored = repository.snapshot.first { it.files.size == 1 }.files.single()
-        val phone = shelfQueue { _, _, _ -> throw io.aravind9643.teledrive.data.transfer.TransferException("No room") }
+        val phone = shelfQueue { _, _, _ -> throw io.aravind9643.teledrive.data.repository.transfer.TransferException("No room") }
         phone.saveToPhone(listOf(stored to ""))
         phone.start()
         // The row can turn FAILED a moment before its reason is written, so wait for the reason.

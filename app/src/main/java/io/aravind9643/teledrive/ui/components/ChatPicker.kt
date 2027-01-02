@@ -1,5 +1,6 @@
 package io.aravind9643.teledrive.ui.components
 
+import io.aravind9643.teledrive.data.repository.TelegramChat
 import io.aravind9643.core.ui.components.ActionRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,7 +35,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import io.aravind9643.teledrive.data.chat.TelegramChat
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 

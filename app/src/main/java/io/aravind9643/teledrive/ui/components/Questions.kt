@@ -1,5 +1,9 @@
 package io.aravind9643.teledrive.ui.components
 
+import io.aravind9643.teledrive.app.Question
+import io.aravind9643.teledrive.data.repository.transfer.DataChoice
+import io.aravind9643.teledrive.data.repository.transfer.NameChoice
+import io.aravind9643.teledrive.util.Formatters
 import io.aravind9643.core.format.formatFileSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,10 +20,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import io.aravind9643.teledrive.data.protocol.Formatters
-import io.aravind9643.teledrive.data.transfer.DataChoice
-import io.aravind9643.teledrive.data.transfer.NameChoice
-import io.aravind9643.teledrive.ui.Question
 
 @Composable
 fun QuestionDialog(question: Question) = when (question) {

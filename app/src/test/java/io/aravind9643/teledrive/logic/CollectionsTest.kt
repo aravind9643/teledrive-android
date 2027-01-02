@@ -1,13 +1,13 @@
 package io.aravind9643.teledrive.logic
 
-import io.aravind9643.teledrive.data.drive.DriveSnapshot
 import io.aravind9643.teledrive.data.model.DriveAlbum
 import io.aravind9643.teledrive.data.model.DriveFile
-import io.aravind9643.teledrive.ui.timeline.AlbumOrder
-import io.aravind9643.teledrive.ui.timeline.albumFiles
-import io.aravind9643.teledrive.ui.timeline.albumOf
-import io.aravind9643.teledrive.ui.timeline.gathered
-import io.aravind9643.teledrive.ui.timeline.sortAlbums
+import io.aravind9643.teledrive.data.repository.drive.DriveSnapshot
+import io.aravind9643.teledrive.feature.timeline.AlbumOrder
+import io.aravind9643.teledrive.feature.timeline.albumFiles
+import io.aravind9643.teledrive.feature.timeline.albumOf
+import io.aravind9643.teledrive.feature.timeline.gathered
+import io.aravind9643.teledrive.feature.timeline.sortAlbums
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

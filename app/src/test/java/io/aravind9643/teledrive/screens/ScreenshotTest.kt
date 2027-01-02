@@ -1,41 +1,100 @@
 package io.aravind9643.teledrive.screens
 
+import io.aravind9643.teledrive.R
+import io.aravind9643.teledrive.app.AddMenu
+import io.aravind9643.teledrive.app.DriveMenu
+import io.aravind9643.teledrive.app.DriveNavHost
+import io.aravind9643.teledrive.app.Home
+import io.aravind9643.teledrive.app.HomeTab
+import io.aravind9643.teledrive.app.Load
+import io.aravind9643.teledrive.app.MenuLinks
+import io.aravind9643.teledrive.app.MenuNotes
+import io.aravind9643.teledrive.app.Question
+import io.aravind9643.teledrive.data.local.ImportPartEntity
+import io.aravind9643.teledrive.data.local.WatchedFolderEntity
+import io.aravind9643.teledrive.data.local.phone.PhoneUsage
+import io.aravind9643.teledrive.data.model.DriveAlbum
+import io.aravind9643.teledrive.data.model.DriveFile
+import io.aravind9643.teledrive.data.model.DriveFolder
+import io.aravind9643.teledrive.data.model.DriveHealth
+import io.aravind9643.teledrive.data.model.LocalMediaFolder
+import io.aravind9643.teledrive.data.model.TransferItem
+import io.aravind9643.teledrive.data.model.TransferStatus
+import io.aravind9643.teledrive.data.model.TransferType
+import io.aravind9643.teledrive.data.model.ViewMode
+import io.aravind9643.teledrive.data.prefs.UserPreferences
+import io.aravind9643.teledrive.data.remote.telegram.AuthState
+import io.aravind9643.teledrive.data.remote.telegram.AuthStep
+import io.aravind9643.teledrive.data.remote.telegram.TelegramUser
+import io.aravind9643.teledrive.data.repository.TelegramChat
+import io.aravind9643.teledrive.data.repository.TelegramChats
+import io.aravind9643.teledrive.data.repository.backup.ImportStatus
+import io.aravind9643.teledrive.data.repository.drive.DriveSnapshot
+import io.aravind9643.teledrive.data.repository.drive.DriveStatus
+import io.aravind9643.teledrive.data.repository.network.MobileBackup
+import io.aravind9643.teledrive.data.repository.network.SavedProxy
+import io.aravind9643.teledrive.data.repository.transfer.LiveProgress
+import io.aravind9643.teledrive.feature.activity.ActivityScreen
+import io.aravind9643.teledrive.feature.activity.ActivityState
+import io.aravind9643.teledrive.feature.activity.moving
+import io.aravind9643.teledrive.feature.auth.AuthActions
+import io.aravind9643.teledrive.feature.auth.AuthScreen
+import io.aravind9643.teledrive.feature.backup.BackupLinks
+import io.aravind9643.teledrive.feature.backup.BackupQueueScreen
+import io.aravind9643.teledrive.feature.backup.BackupScreen
+import io.aravind9643.teledrive.feature.backup.ImportActions
+import io.aravind9643.teledrive.feature.backup.ImportScreen
+import io.aravind9643.teledrive.feature.chat.SaveFromChatScreen
+import io.aravind9643.teledrive.feature.collections.CollectionLinks
+import io.aravind9643.teledrive.feature.collections.CollectionsScreen
+import io.aravind9643.teledrive.feature.connection.ConnectionScreen
+import io.aravind9643.teledrive.feature.connection.ProxyActions
+import io.aravind9643.teledrive.feature.health.HealthActions
+import io.aravind9643.teledrive.feature.health.HealthScreen
+import io.aravind9643.teledrive.feature.library.FolderScreen
+import io.aravind9643.teledrive.feature.library.LibraryLinks
+import io.aravind9643.teledrive.feature.library.LibraryScreen
+import io.aravind9643.teledrive.feature.library.LibrarySection
+import io.aravind9643.teledrive.feature.library.LibraryState
+import io.aravind9643.teledrive.feature.offline.OfflineScreen
+import io.aravind9643.teledrive.feature.search.SearchResults
+import io.aravind9643.teledrive.feature.settings.SettingsActions
+import io.aravind9643.teledrive.feature.settings.SettingsPage
+import io.aravind9643.teledrive.feature.settings.SettingsPageScreen
+import io.aravind9643.teledrive.feature.settings.SettingsScreen
+import io.aravind9643.teledrive.feature.space.SpaceScreen
+import io.aravind9643.teledrive.feature.timeline.BackupState
+import io.aravind9643.teledrive.feature.timeline.TimelineScreen
+import io.aravind9643.teledrive.feature.trash.TrashScreen
+import io.aravind9643.teledrive.feature.viewer.ViewerScreen
+import io.aravind9643.teledrive.feature.viewer.ViewerSource
+import io.aravind9643.teledrive.feature.watched.WatchedScreen
+import io.aravind9643.teledrive.app.ActivityRoute
+import io.aravind9643.teledrive.ui.DriveActions
+import io.aravind9643.teledrive.app.FolderRoute
+import io.aravind9643.teledrive.app.HomeRoute
+import io.aravind9643.teledrive.app.ViewerRoute
+import io.aravind9643.teledrive.ui.components.FolderPicker
+import io.aravind9643.teledrive.ui.components.LocalChatSearch
+import io.aravind9643.teledrive.ui.components.LocalNewFolder
+import io.aravind9643.teledrive.ui.components.Overlay
+import io.aravind9643.teledrive.ui.components.OverlayHost
+import io.aravind9643.teledrive.ui.components.QuestionDialog
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.Icons
-import io.aravind9643.teledrive.ui.more.SettingsPageScreen
-import io.aravind9643.teledrive.ui.more.SettingsPage
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
-import io.aravind9643.teledrive.ui.library.SearchResults
-import io.aravind9643.teledrive.ui.timeline.CollectionLinks
-import io.aravind9643.teledrive.ui.timeline.CollectionsScreen
-import io.aravind9643.teledrive.ui.ViewerRoute
-import io.aravind9643.teledrive.ui.ActivityRoute
-import io.aravind9643.teledrive.ui.HomeRoute
-import io.aravind9643.teledrive.ui.DriveNavHost
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.navigation.compose.composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.background
-import io.aravind9643.teledrive.R
 import androidx.compose.ui.test.longClick
-import io.aravind9643.teledrive.ui.timeline.BackupState
-import io.aravind9643.teledrive.ui.library.LibrarySection
-import io.aravind9643.teledrive.ui.library.LibraryLinks
-import io.aravind9643.teledrive.ui.activity.moving
-import io.aravind9643.teledrive.ui.MenuNotes
-import io.aravind9643.teledrive.ui.MenuLinks
-import io.aravind9643.teledrive.ui.DriveMenu
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.performTouchInput
-import io.aravind9643.teledrive.ui.more.BackupLinks
-import io.aravind9643.teledrive.ui.components.FolderPicker
-import io.aravind9643.teledrive.ui.components.LocalNewFolder
-import io.aravind9643.teledrive.ui.more.OfflineScreen
 import androidx.compose.ui.test.performScrollTo
 import io.aravind9643.core.update.AppUpdater
 import io.aravind9643.core.update.AvailableUpdate
@@ -43,25 +102,7 @@ import io.aravind9643.core.update.UpdateDialog
 import io.aravind9643.core.update.UpdateState
 import io.aravind9643.core.ui.theme.CoreTheme
 import io.aravind9643.core.ui.theme.ThemeSettings
-import io.aravind9643.teledrive.ui.more.BackupQueueScreen
-import io.aravind9643.teledrive.ui.more.WatchedScreen
-import io.aravind9643.teledrive.ui.more.ProxyActions
-import io.aravind9643.teledrive.ui.more.ConnectionScreen
-import io.aravind9643.teledrive.ui.more.SpaceScreen
-import io.aravind9643.teledrive.ui.more.HealthActions
-import io.aravind9643.teledrive.ui.more.ImportActions
 import androidx.compose.runtime.CompositionLocalProvider
-import io.aravind9643.teledrive.ui.chat.SaveFromChatScreen
-import io.aravind9643.teledrive.ui.components.LocalChatSearch
-import io.aravind9643.teledrive.ui.components.QuestionDialog
-import io.aravind9643.teledrive.ui.Question
-import io.aravind9643.teledrive.data.chat.TelegramChats
-import io.aravind9643.teledrive.data.chat.TelegramChat
-import io.aravind9643.teledrive.data.phone.PhoneUsage
-import io.aravind9643.teledrive.data.network.SavedProxy
-import io.aravind9643.teledrive.data.network.MobileBackup
-import io.aravind9643.teledrive.data.local.WatchedFolderEntity
-import io.aravind9643.teledrive.data.local.ImportPartEntity
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
@@ -77,47 +118,7 @@ import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.imageDecoderEnabled
 import com.github.takahirom.roborazzi.captureRoboImage
-import io.aravind9643.teledrive.data.backup.ImportStatus
-import io.aravind9643.teledrive.data.drive.DriveSnapshot
-import io.aravind9643.teledrive.data.drive.DriveStatus
-import io.aravind9643.teledrive.data.local.UserPreferences
-import io.aravind9643.teledrive.data.model.DriveAlbum
-import io.aravind9643.teledrive.data.model.DriveFile
-import io.aravind9643.teledrive.data.model.DriveFolder
-import io.aravind9643.teledrive.data.model.DriveHealth
-import io.aravind9643.teledrive.data.model.LocalMediaFolder
 import io.aravind9643.core.ui.theme.ThemeMode
-import io.aravind9643.teledrive.data.model.TransferItem
-import io.aravind9643.teledrive.data.model.TransferStatus
-import io.aravind9643.teledrive.data.model.TransferType
-import io.aravind9643.teledrive.data.model.ViewMode
-import io.aravind9643.teledrive.data.telegram.AuthState
-import io.aravind9643.teledrive.data.telegram.AuthStep
-import io.aravind9643.teledrive.data.telegram.TelegramUser
-import io.aravind9643.teledrive.data.transfer.LiveProgress
-import io.aravind9643.teledrive.ui.AddMenu
-import io.aravind9643.teledrive.ui.DriveActions
-import io.aravind9643.teledrive.ui.Home
-import io.aravind9643.teledrive.ui.HomeTab
-import io.aravind9643.teledrive.ui.Load
-import io.aravind9643.teledrive.ui.activity.ActivityScreen
-import io.aravind9643.teledrive.ui.activity.ActivityState
-import io.aravind9643.teledrive.ui.auth.AuthActions
-import io.aravind9643.teledrive.ui.auth.AuthScreen
-import io.aravind9643.teledrive.ui.components.Overlay
-import io.aravind9643.teledrive.ui.components.OverlayHost
-import io.aravind9643.teledrive.ui.library.FolderScreen
-import io.aravind9643.teledrive.ui.library.LibraryScreen
-import io.aravind9643.teledrive.ui.library.LibraryState
-import io.aravind9643.teledrive.ui.more.BackupScreen
-import io.aravind9643.teledrive.ui.more.HealthScreen
-import io.aravind9643.teledrive.ui.more.ImportScreen
-import io.aravind9643.teledrive.ui.more.SettingsActions
-import io.aravind9643.teledrive.ui.more.SettingsScreen
-import io.aravind9643.teledrive.ui.more.TrashScreen
-import io.aravind9643.teledrive.ui.timeline.TimelineScreen
-import io.aravind9643.teledrive.ui.viewer.ViewerScreen
-import io.aravind9643.teledrive.ui.viewer.ViewerSource
 import kotlinx.coroutines.Dispatchers
 import org.junit.Before
 import org.junit.Rule
@@ -250,7 +251,7 @@ class ScreenshotTest {
             DriveNavHost(nav, HomeRoute) {
                 composable<HomeRoute> { Library() }
                 composable<ActivityRoute> { Activity(ActivityState(drive)) }
-                composable<io.aravind9643.teledrive.ui.FolderRoute> { FolderScreen(drive.folders[0], library, DriveActions.None, {}, { _, _ -> }, {}, {}) {} }
+                composable<io.aravind9643.teledrive.app.FolderRoute> { FolderScreen(drive.folders[0], library, DriveActions.None, {}, { _, _ -> }, {}, {}) {} }
                 composable<ViewerRoute> {
                     androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.size(400.dp, 800.dp).background(androidx.compose.ui.graphics.Color.Black)) { androidx.compose.material3.Text("A picture") }
                 }
@@ -272,7 +273,7 @@ class ScreenshotTest {
         }
         step("move_forward", "Recent", "Activity") { nav.navigate(ActivityRoute) }
         step("move_back", "Activity", "Recent") { nav.popBackStack() }
-        step("move_folder", "Recent", "1 file · 793 KB") { nav.navigate(io.aravind9643.teledrive.ui.FolderRoute("x")) }
+        step("move_folder", "Recent", "1 file · 793 KB") { nav.navigate(io.aravind9643.teledrive.app.FolderRoute("x")) }
         step("move_folder_back", "1 file · 793 KB", "Recent") { nav.popBackStack() }
         step("move_picture", "Recent", "A picture") { nav.navigate(ViewerRoute("p1")) }
         step("move_picture_back", "A picture", "Recent") { nav.popBackStack() }
@@ -376,7 +377,7 @@ class ScreenshotTest {
         }
         var saved: Bitmap? = null
         var closed = false
-        compose.setContent { io.aravind9643.teledrive.ui.viewer.EditorScreen(drive.file("p1")!!, source, { closed = true }) { saved = it } }
+        compose.setContent { io.aravind9643.teledrive.feature.editor.EditorScreen(drive.file("p1")!!, source, { closed = true }) { saved = it } }
         compose.waitUntil(10_000) { compose.onAllNodesWithContentDescription("The photo being edited").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Save copy").assertIsNotEnabled()
         compose.onNodeWithText("16:9").performScrollTo().performClick()
@@ -466,7 +467,7 @@ class ScreenshotTest {
     @Test fun settings_look() = shot("settings_look") { SettingsPageScreen(SettingsPage.LOOK, DriveStatus(), prefs, SettingsActions()) }
     @Test fun settings_privacy() = shot("settings_privacy") { SettingsPageScreen(SettingsPage.PRIVACY, DriveStatus(), prefs, SettingsActions()) }
     @Test fun settings_about_dark() = shot("settings_about_dark", dark = true) { SettingsPageScreen(SettingsPage.ABOUT, DriveStatus(), prefs, SettingsActions()) }
-    @Test fun album() = shot("album") { io.aravind9643.teledrive.ui.timeline.AlbumScreen(drive.albums[0], drive, DriveActions.None, {}, { _, _ -> }, {}) }
+    @Test fun album() = shot("album") { io.aravind9643.teledrive.feature.album.AlbumScreen(drive.albums[0], drive, DriveActions.None, {}, { _, _ -> }, {}) }
     @Test fun settings_dark() = shot("settings_dark", dark = true) { SettingsScreen(user, drive, DriveStatus(), prefs, 0, SettingsActions(), UpdateState.UpToDate) }
     @Test fun backup() = shot("backup") {
         BackupScreen(prefs, Load.Ready(listOf(LocalMediaFolder("a", "Camera", 812, picture(1)), LocalMediaFolder("b", "Screenshots", 96, picture(2)))), true, 1248, {}, {}, {}, {})
