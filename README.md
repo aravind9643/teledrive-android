@@ -57,7 +57,8 @@ Shown with sample files.
 - Works offline: edits apply at once and are sent when you're back online
 - Viewer for photos, video and audio (streamed while downloading, resumed where you stopped), PDF and text
 - Updates from GitHub: checked once a day if you like, verified, and installed when you confirm
-- App lock, Private space, and encrypted storage for your API keys
+- App lock (fingerprint, face or screen lock, after a timeout you choose), Private space, and encrypted storage for your API keys
+- A short tour on first launch, with a folder you can fill by tapping file shapes; replay it from Settings → About
 - Light, dark, black and wallpaper themes, accents, palettes, fonts and reduced motion, shared with the other apps of the family, and a layout for tablets
 
 ## Getting started
@@ -81,7 +82,7 @@ Requirements: JDK 21, Android SDK 37.
 ./gradlew assembleRelease
 ```
 
-APKs are output to `app/build/outputs/apk/release/` (`arm64-v8a`, `armeabi-v7a`, `x86_64`, and `universal`).
+APKs are output to `app/build/outputs/apk/release/` (`TeleDrive-<version>-arm64-v8a.apk`, `armeabi-v7a`, `x86`, `x86_64` and `universal`).
 
 For GitHub Actions release builds, configure `TELEGRAM_API_ID` and `TELEGRAM_API_HASH` under **Settings → Secrets and variables → Actions** so released APKs open directly to phone number / QR sign-in.
 
@@ -97,13 +98,16 @@ Keep a copy of the key file and its password. They can't be recovered, and tagge
 
 ## Architecture
 
-- `data/telegram`: the TDLib client, behind the `TelegramGateway` interface so logic can be tested without Telegram
-- `data/drive`: finding the channel, keeping the index in step, and the outbox of waiting edits
-- `data/transfer`, `data/backup`: the transfer queue, streaming, photo backup and import
-- `data/phone`, `data/network`: phone folders, storage, mobile data rules and proxies
-- `data/chat`, `data/search`, `data/share`: Telegram chats, text search, and the file picker and share sheet
-- `ui`: Compose screens that only draw state and call `DriveActions`
-- Theme, motion, common components and the updater come from [android-core](https://github.com/aravind9643/android-core), shared by all of my apps
+The sources follow [android-core](https://github.com/aravind9643/android-core)'s app structure:
+
+- `TeleDriveApplication`, `MainActivity`: start-up, theme, lock and tour
+- `app/`: `AppGraph` (the app's objects), `AppRoot` and `Home` (navigation), routes and the shared view models
+- `data/local` (Room, phone folders), `data/prefs` (DataStore, API keys), `data/remote` (TDLib behind `TelegramGateway`, the caption protocol), `data/repository` (drive, transfers, backup, network, search), `data/model`
+- `feature/<name>/`: one folder per screen, such as `library`, `timeline`, `viewer`, `backup`, `settings` and `intro`
+- `ui/`: theme glue and components used across screens
+- `service/`: workers, the pause receiver, the documents provider and share targets
+- `util/`: small helpers
+- Build setup, theme, motion, common components, formatting, the app lock, the tour and the updater come from android-core 1.1.0, shared by all of my apps
 - Storage is Room and DataStore. Background work runs in WorkManager
 
 The format of the channel's messages (`tddrive1`, `tdfile1`, and so on) stays the same between versions, so existing drives open as they are.

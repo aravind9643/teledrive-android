@@ -1,0 +1,1 @@
+A short tour on first launch with a live folder demo, the shared app lock (your setting carries over), update notices on Home, and a more consistent look.

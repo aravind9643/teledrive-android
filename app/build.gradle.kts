@@ -25,8 +25,8 @@ android {
 
     defaultConfig {
         applicationId = "io.aravind9643.teledrive"
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
         buildConfigField("int", "TELEGRAM_API_ID", (secret("TELEGRAM_API_ID").toIntOrNull() ?: 0).toString())
         buildConfigField("String", "TELEGRAM_API_HASH", "\"${secret("TELEGRAM_API_HASH")}\"")
