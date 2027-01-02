@@ -1,0 +1,16 @@
+name: Release
+on:
+  push: { branches: [main], tags: ["v*"] }
+  pull_request: { branches: [main] }
+  workflow_dispatch: { inputs: { release_tag: { type: string, required: false } } }
+permissions: { contents: write }
+jobs:
+  release:
+    uses: aravind9643/android-core/.github/workflows/android-release.yml@v1.0.0
+    with: { app-name: TeleDrive, app-title: "TeleDrive", release-tag: "${{ inputs.release_tag }}" }
+    secrets:
+      keystore-base64: ${{ secrets.KEYSTORE_BASE64 }}
+      keystore-password: ${{ secrets.KEYSTORE_PASSWORD }}
+      extra-env: |
+        TELEGRAM_API_ID=${{ secrets.TELEGRAM_API_ID }}
+        TELEGRAM_API_HASH=${{ secrets.TELEGRAM_API_HASH }}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TeleDrive</string>
+    <string name="shortcut_upload">Upload files</string>
+    <string name="shortcut_photos">Photos</string>
+    <string name="shortcut_search">Search</string>
+    <string name="channel_transfers_name">Transfers</string>
+    <string name="channel_transfers_desc">Progress of uploads, downloads and backup</string>
+    <string name="notification_transfers">Moving your files</string>
+    <string name="notification_backup">Backing up photos</string>
+    <string name="notification_import">Importing from Google Photos</string>
+    <string name="action_pause">Pause</string>
+    <plurals name="files_done">
+        <item quantity="one">%d file finished</item>
+        <item quantity="other">%d files finished</item>
+    </plurals>
+    <plurals name="files_failed">
+        <item quantity="one">%d file couldn\'t finish</item>
+        <item quantity="other">%d files couldn\'t finish</item>
+    </plurals>
+    <plurals name="files_left">
+        <item quantity="one">%d file left</item>
+        <item quantity="other">%d files left</item>
+    </plurals>
+</resources>

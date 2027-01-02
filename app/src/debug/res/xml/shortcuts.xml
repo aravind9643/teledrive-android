@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="upload"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_upload"
+        android:shortcutShortLabel="@string/shortcut_upload">
+        <intent
+            android:action="io.aravind9643.teledrive.ACTION_UPLOAD"
+            android:targetPackage="io.aravind9643.teledrive.debug"
+            android:targetClass="io.aravind9643.teledrive.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="photos"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_timeline"
+        android:shortcutShortLabel="@string/shortcut_photos">
+        <intent
+            android:action="io.aravind9643.teledrive.ACTION_PHOTOS"
+            android:targetPackage="io.aravind9643.teledrive.debug"
+            android:targetClass="io.aravind9643.teledrive.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="search"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_search"
+        android:shortcutShortLabel="@string/shortcut_search">
+        <intent
+            android:action="io.aravind9643.teledrive.ACTION_SEARCH"
+            android:targetPackage="io.aravind9643.teledrive.debug"
+            android:targetClass="io.aravind9643.teledrive.MainActivity" />
+    </shortcut>
+    <share-target android:targetClass="io.aravind9643.teledrive.MainActivity">
+        <data android:mimeType="*/*" />
+        <category android:name="io.aravind9643.teledrive.SHARE_FOLDER" />
+    </share-target>
+</shortcuts>

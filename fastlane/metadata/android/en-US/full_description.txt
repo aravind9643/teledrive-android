@@ -1,0 +1,19 @@
+TeleDrive keeps your files and photos in a private channel in your own Telegram account. There is no TeleDrive server and no extra account to make.
+
+Files
+• Folders, stars, search, list or grid, and a 30-day trash
+• Upload files, whole folders, camera shots and scanned documents
+• Keep files or folders offline
+
+Photos
+• Browse by day or month, with albums, collections and "On this day"
+• Crop, turn and adjust photos, saved as a copy
+• Back up the phone folders you choose, each to a place you pick
+• Free up space only after Telegram confirms each photo is there
+
+More
+• Save files from any chat, or send one from your drive
+• Watched folders upload new files by themselves
+• App lock, a private space, and light and dark themes
+
+You need a Telegram account. TeleDrive is an independent app and is not made by Telegram.

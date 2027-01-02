@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="shared_cache" path="/" />
+    <files-path name="offline_files" path="offline/" />
+    <files-path name="tdlib_files" path="tdlib/" />
+    <files-path name="import_files" path="import/" />
+</paths>
